@@ -1,9 +1,10 @@
 :host {
-  --sidebar-bg: #111827;
-  --sidebar-hover: #1f2937;
-  --accent-color: #3b82f6; /* Blue Accent */
-  --text-main: #f3f4f6;
-  --text-muted: #9ca3af;
+  --sidebar-bg: rgba(4, 120, 87, 0.90); /* الأخضر الداكن العميق مع الشفافية */
+  --sidebar-hover: rgba(52, 211, 153, 0.12);
+  --accent-color: #10B981; /* الأخضر الزمردي الأساسي */
+  --neon-glow: #34D399; /* الأخضر الفاتح النيون */
+  --text-main: #F0FDF4; /* الخلفية الفاتحة المقابلة للنصوص */
+  --text-muted: #A7F3D0;
   --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -13,37 +14,43 @@
   position: fixed;
   left: 0;
   top: 0;
-  background: var(--sidebar-bg);
+  background: linear-gradient(180deg, rgba(4,120,87,0.95), rgba(2,44,34,0.95));
   color: var(--text-main);
   transition: var(--transition);
-  box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.28);
   display: flex;
   flex-direction: column;
   z-index: 1000;
+  border-right: 1px solid rgba(52, 211, 153, 0.15);
+  backdrop-filter: blur(16px);
 }
 
-/* Header/Logo Section */
 .sidebar-header {
   padding: 20px;
   display: flex;
   align-items: center;
   gap: 12px;
   overflow: hidden;
+  cursor: pointer; /* لجعل الهيدر يظهر كأنه زر قابل للضغط */
+  transition: var(--transition);
+}
+
+.sidebar-header:hover {
+  background: var(--sidebar-hover);
 }
 
 .logo-icon {
   font-size: 24px;
-  color: var(--accent-color);
+  color: var(--neon-glow);
 }
 
 .logo-text {
   font-weight: 700;
-  font-size: 1.2rem;
-  letter-spacing: 1px;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
   transition: var(--transition);
 }
 
-/* List Styling */
 .nav-list {
   list-style: none;
   padding: 10px;
@@ -56,8 +63,9 @@
   align-items: center;
   gap: 15px;
   padding: 12px 15px;
-  margin-bottom: 5px;
-  border-radius: 8px;
+  margin-bottom: 6px;
+ border-top-right-radius: 12px;
+ border-bottom-right-radius: 12px;
   cursor: pointer;
   transition: var(--transition);
   color: var(--text-muted);
@@ -65,7 +73,7 @@
 }
 
 .nav-list li i {
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   min-width: 30px;
   text-align: center;
 }
@@ -75,23 +83,21 @@
   color: var(--text-main);
 }
 
-/* Active State */
 .nav-list li.active {
-  background: rgba(59, 130, 246, 0.1);
-  color: var(--accent-color);
+  background: linear-gradient(90deg, rgba(16,185,129,0.25), rgba(52,211,153,0.1));
+  color: var(--neon-glow);
 }
 
 .nav-list li.active::before {
   content: '';
   position: absolute;
   left: 0;
-  height: 20px;
+  height: 50px;
   width: 4px;
-  background: var(--accent-color);
+  background: linear-gradient(180deg, var(--accent-color), var(--neon-glow));
   border-radius: 0 4px 4px 0;
 }
 
-/* ====== COLLAPSED STATE ====== */
 .sidebar.collapsed {
   width: 80px;
 }
@@ -102,17 +108,16 @@
   pointer-events: none;
 }
 
-/* Professional Tooltip */
 .sidebar.collapsed li:hover::after {
   content: attr(data-tooltip);
   position: absolute;
   left: 90px;
-  background: #1f2937;
-  color: #fff;
+  background: #047857;
+  color: #F0FDF4;
   padding: 8px 15px;
-  border-radius: 4px;
+  border-radius: 8px;
   font-size: 12px;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.25);
   white-space: nowrap;
   animation: fadeIn 0.2s ease;
 }
@@ -122,16 +127,3 @@
   to { opacity: 1; transform: translateX(0); }
 }
 
-/* ====== RESPONSIVE (Mobile) ====== */
-@media (max-width: 768px) {
-  .sidebar {
-    width: 0; /* تختفي تماماً في الموبايل */
-    transform: translateX(-100%);
-  }
-
-  /* إذا كانت مفتوحة في الموبايل تظهر كـ Overlay */
-  .sidebar:not(.collapsed) {
-    width: 260px;
-    transform: translateX(0);
-  }
-}

@@ -1,5 +1,5 @@
 <nav class="sidebar" [class.collapsed]="!isOpen">
-  <div class="sidebar-header">
+  <div class="sidebar-header" (click)="toggleSidebar()">
     <i class="bi bi-cpu-fill logo-icon"></i>
     <span class="logo-text">MyBrand</span>
   </div>
@@ -9,7 +9,8 @@
         [routerLink]="item.path" 
         routerLinkActive="active" 
         [routerLinkActiveOptions]="{exact: true}"
-        [attr.data-tooltip]="item.label">
+        [attr.data-tooltip]="item.label"
+        (click)="onNavClick()">
       <i [class]="item.icon"></i>
       <span class="text">{{ item.label }}</span>
     </li>

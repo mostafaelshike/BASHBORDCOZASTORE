@@ -1,40 +1,31 @@
-/* العناوين والخطوط */
-.page-title { font-weight: 800; color: #1e293b; letter-spacing: -0.5px; }
-.bg-primary-soft { background-color: rgba(59, 130, 246, 0.1); border-radius: 10px; }
-
 /* تصميم الجدول */
-.table-card { border: none; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); overflow: hidden; }
-.table thead th { background-color: #f8fafc; color: #64748b; text-transform: uppercase; font-size: 0.7rem; font-weight: 700; padding: 1.25rem; border: none; }
-.table tbody td { padding: 1.25rem; border-bottom: 1px solid #f1f5f9; color: #475569; font-size: 0.9rem; }
+.table-card { border: none; border-radius: 16px; box-shadow: 0 4px 20px rgba(4, 120, 87, 0.04); overflow: hidden; }
+.table thead th { background-color: #F0FDF4; color: #047857; font-size: 0.75rem; font-weight: 700; padding: 1.1rem 1rem; border: none; }
+.table tbody td { padding: 1.1rem 1rem; border-bottom: 1px solid #F0FDF4; color: #475569; font-size: 0.88rem; }
+.order-row:hover { background-color: #FAFAFA; }
 
-/* تصميم الأفتار المصغر */
-.avatar-sm { width: 32px; height: 32px; background: #6366f1; color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: bold; font-size: 0.8rem; }
+/* أيقونة المستخدم بدلاً من الصورة الشخصية */
+.avatar-icon { font-size: 26px; color: #10B981; line-height: 1; }
 
-/* الـ Badges */
-.status-badge { padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
-.pending { background: #f1f5f9; color: #64748b; }
-.processing { background: #fef9c3; color: #854d0e; }
-.shipped { background: #e0e7ff; color: #4338ca; }
-.delivered { background: #dcfce7; color: #15803d; }
-.cancelled { background: #fee2e2; color: #dc2626; }
-.items-badge { background: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; }
+/* الـ Badges للحالات */
+.status-badge { padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-block; text-align: center; }
+.status-badge.pending { background: #FEF3C7; color: #D97706; }
+.status-badge.processing { background: #E0E7FF; color: #4338CA; }
+.status-badge.shipped { background: #E0F2FE; color: #0284C7; }
+.status-badge.delivered { background: #D1FAE5; color: #065F46; }
+.status-badge.cancelled { background: #FEE2E2; color: #DC2626; }
+
+.items-badge { background: #F0FDF4; color: #047857; padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; border: 1px solid #34D399; }
 
 /* أزرار الإجراءات */
-.action-btn { width: 32px; height: 32px; border-radius: 8px; border: none; display: inline-flex; align-items: center; justify-content: center; background: #f8fafc; color: #64748b; transition: all 0.2s; }
-.action-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-.action-btn.view:hover { color: #0ea5e9; background: #e0f2fe; }
-.action-btn.process:hover { color: #d97706; background: #fef3c7; }
-.action-btn.ship:hover { color: #4f46e5; background: #e0e7ff; }
-.action-btn.deliver:hover { color: #16a34a; background: #dcfce7; }
-.action-btn.cancel:hover { color: #dc2626; background: #fee2e2; }
-.action-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+.action-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid #E2E8F0; display: inline-flex; align-items: center; justify-content: center; background: #FFFFFF; color: #64748B; transition: all 0.2s ease; }
+.action-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+.action-btn.view:hover { color: #0284C7; background: #E0F2FE; border-color: #7DD3FC; }
+.action-btn.process:hover { color: #D97706; background: #FEF3C7; border-color: #FCD34D; }
+.action-btn.ship:hover { color: #4338CA; background: #E0E7FF; border-color: #C7D2FE; }
+.action-btn.deliver:hover { color: #065F46; background: #D1FAE5; border-color: #A7F3D0; }
+.action-btn.cancel:hover { color: #DC2626; background: #FEE2E2; border-color: #FECACA; }
+.action-btn:disabled { opacity: 0.25; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
 /* الموبايل */
-.order-mobile-card { background: white; border-radius: 16px; padding: 16px; margin-bottom: 16px; border: 1px solid #f1f5f9; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
-.card-header-mobile { display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center; }
-.card-body-mobile p { margin-bottom: 6px; font-size: 0.85rem; color: #64748b; }
-.price-mobile { font-weight: 800; color: #0f172a; font-size: 1.1rem; margin-top: 8px; }
-.card-actions-mobile { display: flex; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px dotted #e2e8f0; }
-
-/* الـ Modal */
-.bg-light-soft { background-color: #f8fafc; }
+.order-mobile-card { background: white; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid #E2E8F0; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }

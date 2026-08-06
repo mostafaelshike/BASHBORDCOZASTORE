@@ -8,6 +8,9 @@ import { adminGuard } from './guard/gauth.guard';
 import { AdminLayoutComponent } from './component/layouts/admin-layout/admin-layout.component';
 import { CreatProductComponent } from './component/creat-product/creat-product.component';
 import { UpdateProductComponent } from './component/update-product/update-product.component';
+import { ReportsComponent } from './component/reports/reports.component';
+import { SettingsComponent } from './component/settings/settings.component';
+
 export const routes: Routes = [
 
   // 1️⃣ صفحة Login لوحدها
@@ -24,7 +27,9 @@ export const routes: Routes = [
       { path: 'order', component: OrderComponent },
       { path: 'users', component: UsersComponent },
       { path: 'creat-product', component: CreatProductComponent },
-      { path: 'update-product/:id', component: UpdateProductComponent }
+      { path: 'update-product/:id', component: UpdateProductComponent },
+      { path: 'reports', component: ReportsComponent },
+      { path: 'settings', component: SettingsComponent }
     ]
   },
 

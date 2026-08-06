@@ -1,60 +1,97 @@
 :host {
-  --sidebar-width: 260px;
-  --sidebar-collapsed-width: 80px;
-  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --sidebar-expanded: 260px;
+  --sidebar-collapsed: 80px;
+  --transition-speed: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .app-wrapper {
   display: flex;
   min-height: 100vh;
-  background: #f4f7fe; /* لون خلفية عصري */
+  background: linear-gradient(135deg, #022c22 0%, #041f18 50%, #01120e 100%);
+  color: #F0FDF4;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .sidebar-container {
-  width: var(--sidebar-width);
-  position: fixed;
+  width: var(--sidebar-expanded);
+  min-width: var(--sidebar-expanded);
   height: 100vh;
+  position: sticky;
+  top: 0;
   z-index: 1050;
-  transition: var(--transition);
+  transition: width var(--transition-speed), min-width var(--transition-speed);
 }
 
-.main-content {
+.content-area {
   flex: 1;
-  transition: var(--transition);
-  margin-left: var(--sidebar-width);
-  width: calc(100% - var(--sidebar-width));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  transition: all var(--transition-speed);
 }
 
-/* حالة الإغلاق في الديسكطوب */
-.sidebar-collapsed .sidebar-container {
-  width: var(--sidebar-collapsed-width);
-}
-.sidebar-collapsed .main-content {
-  margin-left: var(--sidebar-collapsed-width);
-  width: calc(100% - var(--sidebar-collapsed-width));
+.page-container {
+  box-sizing: border-box;
+  width: 100%;
 }
 
-/* التجاوب مع الموبايل */
-@media (max-width: 992px) {
-  .main-content {
-    margin-left: 0 !important;
-    width: 100% !important;
+/* الوضع العادي (ديسكتوب): تصغير القائمة = تكبير المحتوى تلقائي بفضل flex */
+.app-wrapper.sidebar-collapsed .sidebar-container {
+  width: var(--sidebar-collapsed);
+  min-width: var(--sidebar-collapsed);
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-expanded: 240px;
   }
-  
+}
+
+@media (max-width: 768px) {
+  /* افتراضياً القائمة بتفضل صغيرة (أيقونات بس) وموجودة دايماً، مش بتختفي */
   .sidebar-container {
-    left: -100%; /* مخفي تماماً */
-  }
-
-  .sidebar-container.mobile-open {
+    position: fixed;
+    top: 0;
     left: 0;
-    width: 260px !important;
+    height: 100vh;
+    width: var(--sidebar-collapsed);
+    min-width: var(--sidebar-collapsed);
+    z-index: 2000;
+    transition: width var(--transition-speed), box-shadow var(--transition-speed);
   }
 
-  .mobile-overlay {
+  /* لما تتفتح، تظهر فوق كل حاجة (overlay) من غير ما تزحزح المحتوى */
+  .app-wrapper:not(.sidebar-collapsed) .sidebar-container {
+    width: var(--sidebar-expanded);
+    min-width: var(--sidebar-expanded);
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.5);
+  }
+
+  /* المحتوى دايماً بياخد مساحته بعد القائمة المصغّرة بس، مش بيتأثر بفتحها */
+  .content-area {
+    margin-left: var(--sidebar-collapsed);
+    width: calc(100% - var(--sidebar-collapsed));
+  }
+
+  /* خلفية شفافة تظهر خلف القائمة لما تتفتح، وتقفلها لو دوست عليها */
+  .app-wrapper:not(.sidebar-collapsed) .sidebar-backdrop {
+    display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(4px);
-    z-index: 1040;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1900;
+  }
+}
+
+@media (max-width: 480px) {
+  :host {
+    --sidebar-collapsed: 64px;
   }
 }

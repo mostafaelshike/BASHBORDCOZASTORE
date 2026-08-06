@@ -1,65 +1,98 @@
-.login-container {
-  height: 100vh;
+/* تنسيق عام للخلفية وتوسيط الصندوق */
+.login-page {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, #1e1e2f, #2c2c54);
+  min-height: 100vh;
+  background-color: #f3f4f6;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.login-card {
-  background: #fff;
-  padding: 30px;
-  width: 350px;
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+/* صندوق تسجيل الدخول */
+.login-box {
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  max-width: 400px;
 }
 
-.login-card h2 {
-  text-align: center;
-  margin-bottom: 20px;
-  color: #333;
+/* العنوان والوصف */
+.box-title h1 {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
 }
 
-.form-group {
-  margin-bottom: 15px;
-}
-
-label {
+.box-title p {
+  margin: 0 0 24px 0;
   font-size: 14px;
-  color: #555;
+  color: #6b7280;
 }
 
-input {
+/* تنسيق الحقول */
+.field {
+  margin-bottom: 20px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.field input {
   width: 100%;
-  padding: 10px;
-  margin-top: 5px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-}
-
-input:focus {
+  padding: 12px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
   outline: none;
-  border-color: #4b7bec;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+  color: black;
 }
 
-button {
-  width: 100%;
-  padding: 10px;
-  background: #4b7bec;
-  border: none;
-  color: white;
-  font-size: 16px;
+/* تأثير التركيز (Focus) باللون المطلوب #10B981 */
+.field input:focus {
+  border-color: #10B981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+/* رسالة الخطأ */
+.alert-error {
+  background-color: #fee2e2;
+  color: #dc2626;
+  padding: 10px 14px;
   border-radius: 6px;
-  cursor: pointer;
-}
-
-button:disabled {
-  background: #999;
-}
-
-.error {
-  color: red;
   font-size: 13px;
-  text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 20px;
+  border: 1px solid #fca5a5;
+}
+
+/* زر الدخول الرئيسي باللون المطلوب #10B981 */
+.btn-main {
+  width: 100%;
+  padding: 12px 16px;
+  background-color: #10B981;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.btn-main:hover {
+  background-color: #059669; /* درجة أخضر أغمق قليلاً عند التحويم */
+}
+
+.btn-main:disabled {
+  background-color: #9ca3af;
+  cursor: not-allowed;
 }

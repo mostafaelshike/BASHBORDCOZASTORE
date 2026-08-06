@@ -1,35 +1,35 @@
-<div class="container py-5">
+<div class="container py-5" style="background-color: #F0FDF4; min-height: 100vh;">
   <div class="d-flex justify-content-between align-items-end mb-4 px-2">
     <div>
-      <h2 class="fw-bold text-dark m-0">Team Members</h2>
+      <h2 class="fw-bold m-0" style="color: #047857;">Team Members</h2>
       <p class="text-muted small">Manage and view all registered platform users</p>
     </div>
-    <div class="user-count">{{ users.length }} Users</div>
+    <div class="user-count badge px-3 py-2 text-white fw-bold" style="background-color: #10B981;">{{ users.length }} Users</div>
   </div>
 
   <div *ngIf="loading" class="text-center py-5">
-    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div>
+    <div class="spinner-border" style="color: #10B981; width: 3rem; height: 3rem;"></div>
   </div>
 
   <div class="row g-4" *ngIf="!loading">
     <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12" *ngFor="let user of users">
-      <div class="user-card border-0 shadow-sm">
+      <div class="user-card border-0 shadow-sm bg-white rounded-4 overflow-hidden">
         <div class="card-body p-4">
           
           <div class="d-flex justify-content-center mb-3">
-            <div class="avatar-container">
-              <div class="avatar-text">
+            <div class="avatar-container position-relative">
+              <div class="avatar-text rounded-circle d-flex align-items-center justify-content-center text-white fw-bold fs-5" style="width: 60px; height: 60px; background-color: #047857;">
                 {{ user.firstName[0] }}{{ user.lastName[0] }}
               </div>
-              <div class="status-dot" [class.active]="user.role === 'Admin'"></div>
+              <div class="status-dot position-absolute bottom-0 end-0 rounded-circle border border-white" [class.active]="user.role === 'Admin'" style="width: 14px; height: 14px; background-color: #34D399;"></div>
             </div>
           </div>
 
           <div class="text-center">
-            <h6 class="fw-bold mb-1 text-truncate">{{ user.firstName }} {{ user.lastName }}</h6>
+            <h6 class="fw-bold mb-1 text-truncate" style="color: #047857;">{{ user.firstName }} {{ user.lastName }}</h6>
             <div class="text-muted small mb-3 text-truncate">{{ user.email }}</div>
             
-            <div class="role-badge" [ngClass]="user.role.toLowerCase()">
+            <div class="role-badge d-inline-block px-3 py-1 rounded-pill small fw-bold" [ngClass]="user.role.toLowerCase()" style="background-color: #F0FDF4; color: #10B981;">
               {{ user.role }}
             </div>
           </div>
@@ -37,7 +37,7 @@
         </div>
         
         <div class="card-footer bg-transparent border-0 pb-4 px-4">
-           <button class="btn btn-light btn-sm w-100 rounded-pill fw-bold text-muted">View Profile</button>
+           <button class="btn btn-sm w-100 rounded-pill fw-bold" style="background-color: #10B981; color: white;">View Profile</button>
         </div>
       </div>
     </div>

@@ -1,127 +1,198 @@
-<div class="container-fluid py-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-      <h2 class="page-title mb-1">إدارة الطلبات</h2>
-      <p class="text-muted small">يمكنك متابعة وتحديث حالات طلبات العملاء من هنا.</p>
-    </div>
-    <span class="badge bg-primary-soft text-primary p-2 px-3">
-      <i class="bi bi-cart-check me-1"></i> {{orders.length}} طلبات
-    </span>
-  </div>
+<div class="container-fluid py-4 px-3 px-lg-4" style="background-color: #F0FDF4; min-height: 100vh;" dir="rtl">
 
-  <div class="card table-card d-none d-lg-block">
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead>
-          <tr>
-            <th>#ID</th>
-            <th>المستخدم</th>
-            <th>المنتجات</th>
-            <th>الإجمالي</th>
-            <th>الحالة</th>
-            <th>تاريخ الإنشاء</th>
-            <th class="text-center">إجراءات</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let order of orders">
-            <td><span class="fw-bold text-dark">#{{ order._id.slice(-6) }}</span></td>
-            <td>
-              <div class="d-flex align-items-center">
-                <div class="avatar-sm me-2">{{ order['user']?.email?.[0].toUpperCase() }}</div>
-                <span>{{ order['user']?.email || 'N/A' }}</span>
-              </div>
-            </td>
-            <td><span class="items-badge">{{ order.items.length }} منتجات</span></td>
-            <td class="fw-bold text-dark">{{ order.total | currency:'EGP':'symbol' }}</td>
-            <td>
-              <span class="status-badge" [ngClass]="order.status">
-                {{ order.status | titlecase }}
-              </span>
-            </td>
-            <td class="text-muted small">{{ order['createdAt'] | date:'mediumDate' }}</td>
-            <td>
-              <div class="d-flex justify-content-center gap-2">
-                <button class="action-btn view" (click)="viewOrder(order)"><i class="bi bi-eye"></i></button>
-                <button class="action-btn process" (click)="updateStatus(order, 'processing')" [disabled]="order.status !== 'pending'"><i class="bi bi-gear"></i></button>
-                <button class="action-btn ship" (click)="updateStatus(order, 'shipped')" [disabled]="order.status !== 'processing'"><i class="bi bi-truck"></i></button>
-                <button class="action-btn deliver" (click)="updateStatus(order, 'delivered')" [disabled]="order.status !== 'shipped'"><i class="bi bi-check-circle"></i></button>
-                <button class="action-btn cancel" (click)="updateStatus(order, 'cancelled')" [disabled]="order.status === 'delivered' || order.status === 'cancelled'"><i class="bi bi-x-circle"></i></button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+  <!-- Header Section -->
+  <div class="row align-items-center mb-4 g-3">
+    <div class="col-12 col-md-6">
+      <h2 class="fw-bold mb-1" style="color: #047857; font-size: 24px;">إدارة الطلبات</h2>
+      <p class="text-secondary mb-0" style="font-size: 13px;">تابع طلبات العملاء، راقب الحالات، وقم بتحديثها بكل سهولة.</p>
+    </div>
+    <div class="col-12 col-md-6 d-flex justify-content-md-end gap-3">
+      <!-- بطاقة إجمالي الطلبات -->
+      <div class="stat-card px-4 py-3 rounded-4 bg-white shadow-sm text-center border-0" style="min-width: 130px; border-top: 4px solid #047857 !important;">
+        <div class="text-secondary mb-1" style="font-size: 12px;">إجمالي الطلبات</div>
+        <div class="fw-bold" style="font-size: 24px; color: #047857;">{{orders.length}}</div>
+      </div>
+      <!-- بطاقة قيد الانتظار -->
+      <div class="stat-card px-4 py-3 rounded-4 bg-white shadow-sm text-center border-0" style="min-width: 130px; border-top: 4px solid #10B981 !important;">
+        <div class="text-secondary mb-1" style="font-size: 12px;">قيد الانتظار</div>
+        <div class="fw-bold" style="font-size: 24px; color: #10B981;">{{ getPendingCount() }}</div>
+      </div>
     </div>
   </div>
 
-  <div class="d-lg-none">
-    <div class="order-mobile-card" *ngFor="let order of orders">
-      <div class="card-header-mobile">
-        <span class="fw-bold">#{{ order._id.slice(-6) }}</span>
-        <span class="status-badge" [ngClass]="order.status">{{ order.status }}</span>
-      </div>
-      <div class="card-body-mobile">
-        <p><i class="bi bi-person me-2"></i> {{ order['user']?.email }}</p>
-        <p><i class="bi bi-calendar3 me-2"></i> {{ order['createdAt'] | date:'short' }}</p>
-        <p class="price-mobile">{{ order.total | currency:'EGP':'symbol' }}</p>
-      </div>
-      <div class="card-actions-mobile">
-        <button class="btn btn-sm btn-outline-primary flex-grow-1" (click)="viewOrder(order)">التفاصيل</button>
-        <div class="dropdown flex-grow-1">
-          <button class="btn btn-sm btn-dark dropdown-toggle w-100" type="button" data-bs-toggle="dropdown">تحديث الحالة</button>
-          <ul class="dropdown-menu shadow">
-             <li><a class="dropdown-item" (click)="updateStatus(order, 'processing')">قيد المعالجة</a></li>
-             <li><a class="dropdown-item" (click)="updateStatus(order, 'shipped')">تم الشحن</a></li>
-             <li><a class="dropdown-item" (click)="updateStatus(order, 'delivered')">تم التسليم</a></li>
-             <li><hr class="dropdown-divider"></li>
-             <li><a class="dropdown-item text-danger" (click)="updateStatus(order, 'cancelled')">إلغاء الطلب</a></li>
-          </ul>
+  <!-- Loading State -->
+  <div *ngIf="loading; else ordersContent">
+    <div class="p-4 bg-white rounded-4 shadow-sm">
+      <app-loading-shimmer variant="table" [rows]="5"></app-loading-shimmer>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <ng-template #ordersContent>
+
+    <!-- Desktop Table View -->
+    <div class="d-none d-lg-block">
+      <div class="table-card bg-white rounded-4 shadow-sm overflow-hidden">
+        <div class="table-responsive mb-0">
+          <table class="table align-middle mb-0 w-100">
+            <thead>
+              <tr>
+                <th class="text-end ps-4">رقم الطلب</th>
+                <th class="text-end">العميل</th>
+                <th class="text-end">المنتجات</th>
+                <th class="text-end">الإجمالي</th>
+                <th class="text-end">الحالة</th>
+                <th class="text-end">التاريخ</th>
+                <th class="text-center pe-4">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let order of orders" class="order-row">
+                <td class="ps-4 font-monospace fw-semibold text-secondary">
+                  #{{ order._id ? order._id.slice(-6) : 'N/A' }}
+                </td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="avatar-icon text-success fs-4 d-flex align-items-center justify-content-center">
+                      <i class="bi bi-person-circle"></i>
+                    </div>
+                    <div>
+                      <div class="fw-semibold text-dark" style="font-size: 13px;">العميل</div>
+                      <div class="text-secondary" style="font-size: 12px;">{{ order['user']?.email || 'user@email.com' }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="items-badge">{{ order.items?.length || 0 }} منتجات</span>
+                </td>
+                <td class="fw-bold font-monospace text-dark" style="font-size: 14px;">
+                  {{ order.total | currency:'EGP':'symbol' }}
+                </td>
+                <td>
+                  <span class="status-badge" [ngClass]="order.status?.toLowerCase()">
+                    {{ getStatusLabel(order.status) }}
+                  </span>
+                </td>
+                <td class="text-secondary" style="font-size: 13px;">
+                  {{ order['createdAt'] | date:'dd MMM yyyy' }}
+                </td>
+                <td class="pe-4 text-center">
+                  <div class="d-flex justify-content-center align-items-center gap-2">
+                    <button class="action-btn view" (click)="viewOrder(order)" title="عرض التفاصيل">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="action-btn process" (click)="updateStatus(order, 'processing')" [disabled]="order.status !== 'pending'" title="تغيير إلى معالجة">
+                      <i class="bi bi-gear"></i>
+                    </button>
+                    <button class="action-btn ship" (click)="updateStatus(order, 'shipped')" [disabled]="order.status !== 'processing'" title="تغيير إلى شحن">
+                      <i class="bi bi-truck"></i>
+                    </button>
+                    <button class="action-btn deliver" (click)="updateStatus(order, 'delivered')" [disabled]="order.status !== 'shipped'" title="تغيير إلى تسليم">
+                      <i class="bi bi-check-circle"></i>
+                    </button>
+                    <button class="action-btn cancel" (click)="updateStatus(order, 'cancelled')" [disabled]="order.status === 'delivered' || order.status === 'cancelled'" title="إلغاء الطلب">
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
-  </div>
 
+    <!-- Mobile View -->
+    <div class="d-lg-none d-flex flex-column gap-3">
+      <div class="order-mobile-card bg-white rounded-4 p-3 shadow-sm" *ngFor="let order of orders">
+        <div class="card-header-mobile d-flex justify-content-between align-items-center mb-2">
+          <span class="font-monospace fw-semibold text-secondary" style="font-size: 13px;">#{{ order._id ? order._id.slice(-6) : 'N/A' }}</span>
+          <span class="status-badge" [ngClass]="order.status?.toLowerCase()">
+            {{ getStatusLabel(order.status) }}
+          </span>
+        </div>
+        
+        <div class="card-body-mobile mb-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-person-circle text-success fs-5"></i>
+            <div>
+              <span class="fw-semibold text-dark d-block" style="font-size: 13px;">العميل</span>
+              <span class="text-secondary" style="font-size: 12px;">{{ order['user']?.email || 'user@email.com' }}</span>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <span class="text-secondary" style="font-size: 12px;"><i class="bi bi-calendar3 me-1"></i>{{ order['createdAt'] | date:'shortDate' }}</span>
+            <span class="price-mobile font-monospace fw-bold text-dark" style="font-size: 15px;">{{ order.total | currency:'EGP':'symbol' }}</span>
+          </div>
+        </div>
+
+        <div class="card-actions-mobile d-flex gap-2 pt-3 border-top border-light">
+          <button class="btn btn-sm flex-grow-1 fw-medium text-white py-2" (click)="viewOrder(order)" style="background-color: #047857; border-radius: 8px; font-size: 13px;">
+            <i class="bi bi-eye me-1"></i> التفاصيل
+          </button>
+          <div class="dropdown flex-grow-1">
+            <button class="btn btn-sm dropdown-toggle w-100 fw-medium py-2" type="button" data-bs-toggle="dropdown" style="background-color: #F0FDF4; border: 1px solid #34D399; border-radius: 8px; color: #047857; font-size: 13px;">
+              تحديث الحالة
+            </button>
+            <ul class="dropdown-menu shadow-sm border-0 rounded-3 p-1 text-end" dir="rtl">
+               <li><a class="dropdown-item py-2 rounded-2" (click)="updateStatus(order, 'processing')">قيد المعالجة</a></li>
+               <li><a class="dropdown-item py-2 rounded-2" (click)="updateStatus(order, 'shipped')">تم الشحن</a></li>
+               <li><a class="dropdown-item py-2 rounded-2" (click)="updateStatus(order, 'delivered')">تم التسليم</a></li>
+               <li><hr class="dropdown-divider"></li>
+               <li><a class="dropdown-item py-2 rounded-2 text-danger" (click)="updateStatus(order, 'cancelled')">إلغاء الطلب</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Order Details Modal -->
   <div class="modal fade" id="orderModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content border-0 shadow">
-        <div class="modal-header border-0 bg-light">
-          <h5 class="modal-title fw-bold">تفاصيل الطلب #{{selectedOrder?._id?.slice(-6)}}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      <div class="modal-content border-0 rounded-4 overflow-hidden shadow">
+        <div class="modal-header border-0 px-4 py-3" style="background-color: #F0FDF4;">
+          <h5 class="modal-title fw-bold" style="color: #047857; font-size: 17px;">تفاصيل الطلب #{{selectedOrder?._id?.slice(-6)}}</h5>
+
         </div>
         <div class="modal-body p-4" *ngIf="selectedOrder">
-          <div class="row g-4">
+          <div class="row g-3">
             <div class="col-md-6">
-              <h6 class="text-muted small text-uppercase fw-bold mb-3">بيانات الشحن</h6>
-              <div class="p-3 border rounded-3 bg-light-soft">
-                <p class="mb-1 fw-bold">{{ selectedOrder['shippingAddress']?.fullName }}</p>
-                <p class="mb-1 small text-muted">{{ selectedOrder['shippingAddress']?.street }}, {{ selectedOrder['shippingAddress']?.city }}</p>
-                <p class="mb-0 small text-muted">هاتف: {{ selectedOrder['shippingAddress']?.phone }}</p>
+              <h6 class="small fw-bold text-secondary mb-2">بيانات الشحن</h6>
+              <div class="p-3 rounded-3" style="background-color: #F0FDF4;">
+                <p class="mb-1 fw-semibold" style="color: #047857; font-size: 14px;">{{ selectedOrder['shippingAddress']?.fullName || 'غير متوفر' }}</p>
+                <p class="mb-1 small text-secondary">{{ selectedOrder['shippingAddress']?.street }}, {{ selectedOrder['shippingAddress']?.city }}</p>
+                <p class="mb-0 small text-secondary">هاتف: {{ selectedOrder['shippingAddress']?.phone || 'غير متوفر' }}</p>
               </div>
             </div>
             <div class="col-md-6">
-              <h6 class="text-muted small text-uppercase fw-bold mb-3">الدفع والحالة</h6>
-              <div class="p-3 border rounded-3 bg-light-soft">
-                <p class="mb-1 small">طريقة الدفع: <strong>{{ selectedOrder['payment']?.method }}</strong></p>
-                <p class="mb-0">الحالة الحالية: <span class="status-badge" [ngClass]="selectedOrder.status">{{selectedOrder.status}}</span></p>
+              <h6 class="small fw-bold text-secondary mb-2">الدفع والحالة</h6>
+              <div class="p-3 rounded-3" style="background-color: #F0FDF4;">
+                <p class="mb-1 small text-secondary">طريقة الدفع: <strong style="color: #047857;">{{ selectedOrder['payment']?.method || 'نقداً' }}</strong></p>
+                <p class="mb-0 small text-secondary d-flex align-items-center gap-2 mt-2">
+                  <span>الحالة:</span>
+                  <span class="status-badge" [ngClass]="selectedOrder.status?.toLowerCase()">
+                    {{ getStatusLabel(selectedOrder.status) }}
+                  </span>
+                </p>
               </div>
             </div>
             <div class="col-12">
-              <h6 class="text-muted small text-uppercase fw-bold mb-3">العناصر المطلوبة</h6>
-              <div class="table-responsive rounded-3 border">
+              <h6 class="small fw-bold text-secondary mb-2">المنتجات المطلوبة</h6>
+              <div class="rounded-3 overflow-hidden border border-success-subtle">
                 <table class="table mb-0 small">
-                  <thead class="bg-light">
-                    <tr>
-                      <th>المنتج</th>
-                      <th class="text-center">الكمية</th>
-                      <th class="text-end">السعر</th>
+                  <thead>
+                    <tr style="background-color: #F0FDF4;">
+                      <th class="py-2 fw-semibold text-secondary border-0 ps-3">المنتج</th>
+                      <th class="py-2 text-center fw-semibold text-secondary border-0">الكمية</th>
+                      <th class="py-2 text-end fw-semibold text-secondary border-0 pe-3">السعر</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr *ngFor="let item of selectedOrder.items">
-                      <td>{{ item.name }} ({{item.size}})</td>
-                      <td class="text-center">{{ item.quantity }}</td>
-                      <td class="text-end fw-bold">{{ item.price | currency:'EGP':'symbol' }}</td>
+                      <td class="py-3 fw-semibold border-0 ps-3" style="color: #047857;">{{ item.name }} <span class="text-muted fw-normal">({{item.size}})</span></td>
+                      <td class="py-3 text-center font-monospace border-0">{{ item.quantity }}</td>
+                      <td class="py-3 text-end fw-semibold font-monospace border-0 pe-3" style="color: #047857;">{{ item.price | currency:'EGP':'symbol' }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -129,10 +200,11 @@
             </div>
           </div>
         </div>
-        <div class="modal-footer border-0">
-          <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">إغلاق</button>
+        <div class="modal-footer border-0 px-4 py-3" style="background-color: #F0FDF4;">
+          <button type="button" class="btn px-4 py-2 fw-medium text-white" data-bs-dismiss="modal" style="background-color: #047857; border-radius: 8px;">إغلاق</button>
         </div>
       </div>
     </div>
   </div>
+
 </div>

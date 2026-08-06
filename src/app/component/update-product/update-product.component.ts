@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators, FormArray, ReactiveFormsModule } fr
 import { CommonModule } from '@angular/common';
 import { ProductService } from '../../services/product.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'app-update-product',
@@ -14,7 +15,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 export class UpdateProductComponent implements OnInit {
   productForm!: FormGroup;
   productId!: string;
-  previewImages: { file?: File; url: string }[] = []; // الصور القديمة والجديدة
+  previewImages: { file?: File; url: string }[] = [];
+  submitting = false;
 
   categories = ["Men", "Women", "Kids", "Bag", "Shoes", "Watches"];
   sectionTypes = ["Clothing", "Accessories", "Electronics"];
@@ -24,7 +26,8 @@ export class UpdateProductComponent implements OnInit {
     private fb: FormBuilder,
     private productService: ProductService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private notifications: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -86,8 +89,13 @@ export class UpdateProductComponent implements OnInit {
   }
 
   submit() {
-    if (!this.productForm.valid) return;
+    if (this.productForm.invalid) {
+      this.productForm.markAllAsTouched();
+      this.notifications.warning('Validation', 'Please complete the required fields before updating the product.');
+      return;
+    }
 
+    this.submitting = true;
     const formData = new FormData();
     formData.append('name', this.productForm.value.name);
     formData.append('description', this.productForm.value.description);
@@ -95,23 +103,28 @@ export class UpdateProductComponent implements OnInit {
     formData.append('category', this.productForm.value.category);
     formData.append('sectionType', this.productForm.value.sectionType);
 
-    // إضافة الأحجام
     this.productForm.value.sizes.forEach((size: string) => formData.append('sizes', size));
 
-    // إضافة الصور الجديدة فقط
     this.previewImages.forEach(img => {
       if (img.file) formData.append('images', img.file);
     });
 
-    // إضافة الصور القديمة (التي لم يتم حذفها)
     const existingImages = this.previewImages
       .filter(img => !img.file)
       .map(img => img.url);
     formData.append('existingImages', JSON.stringify(existingImages));
 
     this.productService.updateProduct(this.productId, formData).subscribe({
-      next: () => this.router.navigate(['/product']),
-      error: err => console.error('Update error:', err)
+      next: () => {
+        this.submitting = false;
+        this.notifications.success('Product updated', 'The product was updated successfully.');
+        this.router.navigate(['/product']);
+      },
+      error: err => {
+        this.submitting = false;
+        console.error('Update error:', err);
+        this.notifications.error('Update failed', 'The product could not be updated. Please try again.');
+      }
     });
   }
 }

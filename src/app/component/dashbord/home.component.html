@@ -1,73 +1,129 @@
-<div class="dashboard container-fluid py-4">
-  <div class="row mb-4">
-    <div class="col-12">
-      <h3 class="fw-bold text-dark">Dashboard Overview</h3>
-      <p class="text-muted">Welcome back, here's what's happening today.</p>
+<div class="enterprise-dashboard container-fluid py-4 px-4" style="background-color: #F0FDF4; min-height: 100vh;">
+  <!-- Top Header Navigation Bar -->
+  <div class="row align-items-center mb-5 pb-2 border-bottom border-success border-opacity-25">
+    <div class="col-12 col-md-7">
+      <div class="d-flex align-items-center gap-3">
+        <div class="brand-glow-icon">
+          <i class="bi bi-layers-fill" style="color: #047857;"></i>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge fw-semibold px-2 py-1" style="background-color: #D1FAE5; color: #047857;">Enterprise Core</span>
+            <span class="live-pulse-dot" style="background-color: #10B981;"></span>
+            <small class="text-muted font-monospace">SYSTEM ONLINE</small>
+          </div>
+          <h2 class="fw-extrabold text-dark mt-1 mb-0 tracking-tight">Executive Dashboard</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-5 text-md-end mt-3 mt-md-0">
+      <div class="d-inline-flex align-items-center gap-3 bg-white px-3 py-2 rounded-pill border border-success border-opacity-25 shadow-sm">
+        <i class="bi bi-clock-history" style="color: #10B981;"></i>
+        <span class="text-secondary small font-monospace">{{ currentTime }}</span>
+        <button class="btn btn-sm rounded-circle text-white" style="background-color: #10B981;" (click)="loadDashboardData()" title="Refresh Matrix">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+      </div>
     </div>
   </div>
 
-  <div class="row g-4 mb-4">
+  <!-- Metric Cards Grid -->
+  <div class="row g-4 mb-4" *ngIf="!loading; else loadingTpl">
     <div class="col-12 col-sm-6 col-xl-3" *ngFor="let card of cards">
-      <div class="card border-0 shadow-sm info-card">
-        <div class="card-body">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <p class="text-muted mb-1 fw-medium">{{ card.title }}</p>
-              <h3 class="mb-0 fw-bold">{{ card.value }}</h3>
-            </div>
-            <div class="icon-shape bg-light-primary text-primary rounded-circle">
+      <div class="card border-0 h-100 shadow-sm" style="background-color: #ffffff;">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="text-muted fw-medium text-uppercase small tracking-wider">{{ card.title }}</span>
+            <div class="metric-icon-box p-2 rounded" style="background-color: #F0FDF4; color: #10B981;">
               <i [class]="card.icon"></i>
             </div>
+          </div>
+          <div class="d-flex align-items-baseline justify-content-between">
+            <h3 class="fw-bold text-dark mb-0">{{ card.value }}</h3>
+            <span class="badge small fw-semibold" style="background-color: #D1FAE5; color: #047857;" *ngIf="card.isPositive">
+              <i class="bi bi-arrow-up-short"></i> {{ card.change }}
+            </span>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="row g-4 mb-4">
-    <div class="col-12 col-lg-8">
-      <div class="card border-0 shadow-sm p-4">
-        <h5 class="fw-bold mb-4">Sales Analytics</h5>
-        <canvas id="salesChart" height="300"></canvas>
+  <!-- Loading Skeleton State -->
+  <ng-template #loadingTpl>
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3" *ngFor="let i of [1,2,3,4]">
+        <div class="p-4 placeholder-wave bg-white rounded shadow-sm">
+          <div class="placeholder bg-secondary rounded w-50 mb-3" style="height: 15px;"></div>
+          <div class="placeholder bg-secondary rounded w-75" style="height: 35px;"></div>
+        </div>
       </div>
     </div>
+  </ng-template>
+
+  <!-- Charts Section -->
+  <div class="row g-4 mb-4">
+    <div class="col-12 col-lg-8">
+      <div class="bg-white p-4 h-100 d-flex flex-column rounded shadow-sm">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h5 class="fw-bold text-dark mb-1">Performance Analytics</h5>
+            <p class="text-muted small mb-0">Real-time volume throughput and trend lines</p>
+          </div>
+          <span class="badge border border-success text-success px-3 py-2 font-monospace" style="background-color: #F0FDF4;">Live Stream</span>
+        </div>
+        <div class="flex-grow-1 position-relative" style="min-height: 320px;">
+          <canvas id="salesChart"></canvas>
+        </div>
+      </div>
+    </div>
+    
     <div class="col-12 col-lg-4">
-      <div class="card border-0 shadow-sm p-4">
-        <h5 class="fw-bold mb-4">Revenue Sources</h5>
-        <canvas id="revenueChart"></canvas>
+      <div class="bg-white p-4 h-100 d-flex flex-column rounded shadow-sm">
+        <div class="mb-3">
+          <h5 class="fw-bold text-dark mb-1">Revenue Channels</h5>
+          <p class="text-muted small mb-0">Distribution across revenue streams</p>
+        </div>
+        <div class="flex-grow-1 position-relative d-flex align-items-center justify-content-center" style="min-height: 280px;">
+          <canvas id="revenueChart"></canvas>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Tables & Activity Stream -->
   <div class="row g-4">
     <div class="col-12 col-xl-8">
-      <div class="card border-0 shadow-sm p-4 h-100">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="fw-bold m-0">Recent Orders</h5>
-          <button class="btn btn-sm btn-outline-primary">View All</button>
+      <div class="bg-white p-4 h-100 rounded shadow-sm">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h5 class="fw-bold text-dark mb-1">Recent Transactions</h5>
+            <p class="text-muted small mb-0">Latest verified data nodes processed</p>
+          </div>
+          <button class="btn btn-sm px-3 rounded-pill font-monospace text-white" style="background-color: #10B981;">View All Logs</button>
         </div>
         <div class="table-responsive">
-          <table class="table table-borderless align-middle">
-            <thead class="bg-light text-muted">
-              <tr>
-                <th class="py-3">Customer</th>
-                <th class="py-3">Product</th>
-                <th class="py-3">Status</th>
-                <th class="py-3">Amount</th>
+          <table class="table table-borderless align-middle mb-0">
+            <thead>
+              <tr class="text-muted font-monospace small border-bottom border-success border-opacity-25">
+                <th class="py-3">CLIENT TYPE</th>
+                <th class="py-3">RESOURCE</th>
+                <th class="py-3">STATUS</th>
+                <th class="py-3 text-end">AMOUNT</th>
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let order of recentOrders">
-                <td class="py-3 fw-medium">{{ order.customer }}</td>
-                <td class="py-3">{{ order.product }}</td>
+              <tr *ngFor="let order of recentOrders" class="border-bottom border-light">
+                <td class="py-3 text-dark fw-medium">{{ order.customer }}</td>
+                <td class="py-3 text-secondary">{{ order.product }}</td>
                 <td class="py-3">
-                  <span class="status-badge" [ngClass]="{
-                    'status-success': order.status === 'Completed',
-                    'status-warning': order.status === 'Pending',
-                    'status-danger': order.status === 'Cancelled'
+                  <span class="badge rounded-pill px-3 py-1 font-monospace" [ngClass]="{
+                    'bg-success-subtle text-success': order.status === 'Completed' || order.status === 'Available',
+                    'bg-warning-subtle text-warning': order.status === 'Processing',
+                    'bg-info-subtle text-info': order.status === 'Pending'
                   }">{{ order.status }}</span>
                 </td>
-                <td class="py-3 fw-bold">{{ order.amount }}</td>
+                <td class="py-3 text-end fw-bold font-monospace" style="color: #047857;">{{ order.amount }}</td>
               </tr>
             </tbody>
           </table>
@@ -76,14 +132,22 @@
     </div>
 
     <div class="col-12 col-xl-4">
-      <div class="card border-0 shadow-sm p-4 h-100">
-        <h5 class="fw-bold mb-4">Recent Activity</h5>
-        <div class="timeline">
-          <div class="activity-item d-flex mb-4" *ngFor="let activity of recentActivity">
-            <div class="activity-point me-3"></div>
-            <div>
-              <p class="mb-0 text-dark"><strong>{{ activity.user }}</strong> {{ activity.action }}</p>
-              <small class="text-muted">{{ activity.time }}</small>
+      <div class="bg-white p-4 h-100 rounded shadow-sm">
+        <div class="mb-4">
+          <h5 class="fw-bold text-dark mb-1">Security & System Log</h5>
+          <p class="text-muted small mb-0">Autonomous engine background activities</p>
+        </div>
+        <div class="timeline-feed">
+          <div class="timeline-item d-flex pb-4 mb-3 position-relative border-bottom border-light" *ngFor="let activity of recentActivity; let last = last" [class.border-0]="last">
+            <div class="timeline-marker me-3">
+              <div class="marker-dot rounded-circle" style="width: 10px; height: 10px; background-color: #34D399;"></div>
+            </div>
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="text-dark fw-semibold small">{{ activity.user }}</span>
+                <span class="text-muted font-monospace x-small">{{ activity.time }}</span>
+              </div>
+              <p class="text-secondary small mb-0 mt-1">{{ activity.action }}</p>
             </div>
           </div>
         </div>

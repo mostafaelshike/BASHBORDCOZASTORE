@@ -1,37 +1,45 @@
-<div class="login-container">
-  <form class="login-card" (ngSubmit)="login()">
-
-    <h2>Admin Login</h2>
-
-    <div class="form-group">
-      <label>Email</label>
-      <input
-        type="email"
-        [(ngModel)]="email"
-        name="email"
-        required
-        placeholder="admin@email.com"
-      />
+<div class="login-page">
+  <div class="login-box">
+    
+    <div class="box-title">
+      <h1>Admin Portal</h1>
+      <p>Log in to manage your dashboard</p>
     </div>
 
-    <div class="form-group">
-      <label>Password</label>
-      <input
-        type="password"
-        [(ngModel)]="password"
-        name="password"
-        required
-        placeholder="********"
-      />
-    </div>
+    <form (ngSubmit)="login()">
 
-    <p class="error" *ngIf="errorMessage">
-      {{ errorMessage }}
-    </p>
+      <div class="field">
+        <label>Email Address</label>
+        <input
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          required
+          placeholder="name@example.com"
+          style="background-color: #ffffff;"
+        />
+      </div>
 
-    <button type="submit" [disabled]="loading">
-      {{ loading ? 'Logging in...' : 'Login' }}
-    </button>
+      <div class="field">
+        <label>Password</label>
+        <input
+          type="password"
+          [(ngModel)]="password"
+          name="password"
+          required
+          placeholder="••••••••"
+          style="background-color: #ffffff;"
+        />
+      </div>
 
-  </form>
+      <div class="alert-error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <button type="submit" [disabled]="loading" class="btn-main">
+        {{ loading ? 'Signing in...' : 'Sign In' }}
+      </button>
+
+    </form>
+  </div>
 </div>

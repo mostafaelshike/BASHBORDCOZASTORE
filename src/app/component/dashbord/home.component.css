@@ -1,80 +1,74 @@
-:host {
-  --primary-color: #4361ee;
-  --bg-body: #f8f9fa;
+/* الألوان الأساسية المستخدمة */
+:root {
+  --emerald-primary: #10B981;
+  --emerald-neon: #34D399;
+  --emerald-dark: #047857;
+  --bg-light: #F0FDF4;
 }
 
-.dashboard {
-  background-color: var(--bg-body);
-  min-height: 100vh;
-  font-family: 'Inter', sans-serif; /* يفضل استخدام خط نظيف */
+/* تنسيق عام للوحة التحكم */
+.enterprise-dashboard {
+  background-color: var(--bg-light);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* الكروت */
-.card {
-  border-radius: 16px;
-  background: #ffffff;
-}
-
-.info-card {
-  transition: all 0.3s ease;
-}
-
-.info-card:hover {
-  transform: translateY(-5px);
-}
-
-/* الأيقونات داخل الكروت */
-.icon-shape {
-  width: 48px;
-  height: 48px;
+/* أيقونة العنوان مع تأثير خفيف */
+.brand-glow-icon {
+  width: 45px;
+  height: 45px;
+  background-color: #D1FAE5;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.25rem;
-  background-color: rgba(67, 97, 238, 0.1);
-  color: var(--primary-color);
 }
 
-/* البادجات (Badges) */
-.status-badge {
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.status-success { background: #dcfce7; color: #15803d; }
-.status-warning { background: #fef9c3; color: #a16207; }
-.status-danger { background: #fee2e2; color: #b91c1c; }
-
-/* الجدول */
-.table thead th {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  border-radius: 8px;
-}
-
-/* التايم لاين (Activity) */
-.activity-point {
-  width: 12px;
-  height: 12px;
+/* نقطة النبض الحية */
+.live-pulse-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--emerald-primary);
   border-radius: 50%;
-  background: var(--primary-color);
-  margin-top: 5px;
-  position: relative;
+  display: inline-block;
+  box-shadow: 0 0 0 rgba(16, 185, 129, 0.4);
+  animation: pulse-animation 2s infinite;
 }
 
-.activity-item {
-  position: relative;
+@keyframes pulse-animation {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
 }
 
-.activity-item:not(:last-child)::after {
+/* خط التوقيت والنشاط */
+.timeline-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timeline-item:not(:last-child) .timeline-marker::after {
   content: '';
   position: absolute;
-  left: 5px;
-  top: 20px;
+  top: 15px;
+  bottom: -15px;
+  left: 4px;
   width: 2px;
-  height: 100%;
-  background: #e9ecef;
+  background-color: #E5E7EB;
+}
+
+/* تحسينات عامة للبطاقات والجداول */
+.shadow-sm {
+  box-shadow: 0 0.125rem 0.25rem rgba(4, 120, 87, 0.075) !important;
+}
+
+.x-small {
+  font-size: 0.75rem;
 }

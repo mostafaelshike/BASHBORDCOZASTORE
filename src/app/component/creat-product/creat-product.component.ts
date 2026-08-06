@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators, FormArray, ReactiveFormsModule } fr
 import { CommonModule } from '@angular/common';
 import { ProductService } from '../../services/product.service';
 import { Router } from '@angular/router';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'app-creat-product',
@@ -14,12 +15,18 @@ import { Router } from '@angular/router';
 export class CreatProductComponent implements OnInit {
   productForm!: FormGroup;
   previewImages: string[] = [];
+  submitting = false;
 
   categories = ["Men", "Women", "Kids", "Bag", "Shoes", "Watches"];
   sectionTypes = ["Clothing", "Accessories", "Electronics"];
   sizes = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 
-  constructor(private fb: FormBuilder, private productService: ProductService, private router: Router) {}
+  constructor(
+    private fb: FormBuilder,
+    private productService: ProductService,
+    private router: Router,
+    private notifications: NotificationService
+  ) {}
 
   ngOnInit(): void {
     this.productForm = this.fb.group({
@@ -55,8 +62,13 @@ export class CreatProductComponent implements OnInit {
   }
 
   submit() {
-    if (!this.productForm.valid) return;
+    if (this.productForm.invalid) {
+      this.productForm.markAllAsTouched();
+      this.notifications.warning('Validation', 'Please fill all required fields before creating the product.');
+      return;
+    }
 
+    this.submitting = true;
     const formData = new FormData();
     formData.append('name', this.productForm.value.name);
     formData.append('description', this.productForm.value.description);
@@ -72,8 +84,16 @@ export class CreatProductComponent implements OnInit {
     }
 
     this.productService.createProduct(formData).subscribe({
-      next: () => this.router.navigate(['/product']),
-      error: err => console.error('Create error:', err)
+      next: () => {
+        this.submitting = false;
+        this.notifications.success('Product created', 'The product was created successfully.');
+        this.router.navigate(['/product']);
+      },
+      error: err => {
+        this.submitting = false;
+        console.error('Create error:', err);
+        this.notifications.error('Create failed', 'The product could not be created. Please try again.');
+      }
     });
   }
 }

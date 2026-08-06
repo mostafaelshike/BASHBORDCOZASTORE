@@ -2,16 +2,18 @@
 
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NavbarComponent } from '../../navbar/navbar.component';
+
 import { NavbarsidComponent } from '../../navbarsid/navbarsid.component';
+import { NotificationCenterComponent } from '../../shared/notification-center/notification-center.component';
+import { DialogHostComponent } from '../../shared/dialog-host/dialog-host.component';
 import { SidebarService } from '../../../services/service-navbar.service'; 
 import { CommonModule } from '@angular/common';
-import { Observable } from 'rxjs'; // أضف هذا الاستيراد
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, NavbarComponent, NavbarsidComponent, CommonModule],
+  imports: [RouterOutlet,  NavbarsidComponent, NotificationCenterComponent, DialogHostComponent, CommonModule],
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.css'
 })
