@@ -1,97 +1,35 @@
-:host {
-  --sidebar-expanded: 260px;
-  --sidebar-collapsed: 80px;
-  --transition-speed: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.app-wrapper {
-  display: flex;
-  min-height: 100vh;
-  background: linear-gradient(135deg, #022c22 0%, #041f18 50%, #01120e 100%);
-  color: #F0FDF4;
-  width: 100%;
-  overflow-x: hidden;
-}
-
-.sidebar-container {
-  width: var(--sidebar-expanded);
-  min-width: var(--sidebar-expanded);
-  height: 100vh;
-  position: sticky;
-  top: 0;
-  z-index: 1050;
-  transition: width var(--transition-speed), min-width var(--transition-speed);
-}
-
-.content-area {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  background: transparent;
-  transition: all var(--transition-speed);
-}
-
-.page-container {
-  box-sizing: border-box;
-  width: 100%;
-}
-
-/* الوضع العادي (ديسكتوب): تصغير القائمة = تكبير المحتوى تلقائي بفضل flex */
-.app-wrapper.sidebar-collapsed .sidebar-container {
-  width: var(--sidebar-collapsed);
-  min-width: var(--sidebar-collapsed);
-}
-
-.sidebar-backdrop {
-  display: none;
-}
-
-/* ===== Responsive ===== */
-@media (max-width: 1024px) {
-  :root {
-    --sidebar-expanded: 240px;
-  }
-}
-
+:host { --sidebar-expanded: 264px; --sidebar-collapsed: 80px; --transition-speed: 0.28s cubic-bezier(0.4, 0, 0.2, 1); display: block; }
+.app-wrapper { display: flex; min-height: 100vh; width: 100%; overflow-x: hidden; background: var(--bg-canvas); color: var(--ink-800); }
+.sidebar-container { width: var(--sidebar-expanded); min-width: var(--sidebar-expanded); height: 100vh; position: sticky; top: 0; z-index: 1050; transition: width var(--transition-speed), min-width var(--transition-speed); }
+.app-wrapper.sidebar-collapsed .sidebar-container { width: var(--sidebar-collapsed); min-width: var(--sidebar-collapsed); }
+.content-area { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 76px; background: var(--bg-canvas); }
+.page-header { position: fixed; top: 0; right: 0; left: var(--sidebar-expanded); z-index: 900; min-height: 76px; display: flex; align-items: center; gap: 16px; padding: 12px 28px; background: rgba(255, 255, 255, 0.92); border-bottom: 1px solid var(--border-subtle); box-shadow: 0 4px 20px rgba(20, 43, 33, 0.04); backdrop-filter: blur(14px); transition: left var(--transition-speed); }
+.app-wrapper.sidebar-collapsed .page-header { left: var(--sidebar-collapsed); }
+.menu-toggle, .header-icon-link { width: 40px; height: 40px; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--border-default); border-radius: 11px; background: var(--bg-subtle); color: var(--brand-600); font-size: 1.15rem; text-decoration: none; cursor: pointer; transition: background 0.16s ease, transform 0.16s ease, border-color 0.16s ease; }
+.menu-toggle:hover, .header-icon-link:hover { background: var(--success-bg); border-color: var(--border-strong); transform: translateY(-1px); }
+.page-heading { min-width: 0; }
+.breadcrumbs { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-size: 0.7rem; font-weight: 650; }
+.crumb-link { color: var(--ink-400); text-decoration: none; }
+.crumb-link:hover { color: var(--brand-600); }
+.crumb-current { color: var(--brand-600); font-weight: 750; }
+.crumb-sep { font-size: 0.6rem; color: var(--ink-300); }
+.page-heading h1 { margin: 0; color: var(--ink-900); font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.025em; }
+.profile-menu-wrap { position: relative; }
+.header-user { display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 5px; border: 1px solid var(--border-subtle); border-radius: 13px; background: var(--bg-surface); cursor: pointer; transition: border-color 0.16s ease, background 0.16s ease; }
+.header-user:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
+.user-chevron { font-size: 0.72rem; color: var(--ink-400); transition: transform 0.2s ease; }
+.user-chevron.rotated { transform: rotate(180deg); }
+.page-container { width: 100%; flex: 1 0 auto; }
+.sidebar-backdrop { display: none; }
 @media (max-width: 768px) {
-  /* افتراضياً القائمة بتفضل صغيرة (أيقونات بس) وموجودة دايماً، مش بتختفي */
-  .sidebar-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100vh;
-    width: var(--sidebar-collapsed);
-    min-width: var(--sidebar-collapsed);
-    z-index: 2000;
-    transition: width var(--transition-speed), box-shadow var(--transition-speed);
-  }
-
-  /* لما تتفتح، تظهر فوق كل حاجة (overlay) من غير ما تزحزح المحتوى */
-  .app-wrapper:not(.sidebar-collapsed) .sidebar-container {
-    width: var(--sidebar-expanded);
-    min-width: var(--sidebar-expanded);
-    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.5);
-  }
-
-  /* المحتوى دايماً بياخد مساحته بعد القائمة المصغّرة بس، مش بيتأثر بفتحها */
-  .content-area {
-    margin-left: var(--sidebar-collapsed);
-    width: calc(100% - var(--sidebar-collapsed));
-  }
-
-  /* خلفية شفافة تظهر خلف القائمة لما تتفتح، وتقفلها لو دوست عليها */
-  .app-wrapper:not(.sidebar-collapsed) .sidebar-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 1900;
-  }
+  .sidebar-container { position: fixed; top: 0; left: 0; width: 280px; min-width: 280px; height: 100vh; z-index: 2000; transform: translateX(0); transition: transform var(--transition-speed), box-shadow var(--transition-speed); }
+  .app-wrapper.sidebar-collapsed .sidebar-container { transform: translateX(-100%); }
+  .app-wrapper:not(.sidebar-collapsed) .sidebar-container { box-shadow: 12px 0 40px rgba(0, 0, 0, 0.42); }
+  .app-wrapper:not(.sidebar-collapsed) .sidebar-backdrop { display: block; position: fixed; inset: 0; background: rgba(10, 24, 18, 0.52); backdrop-filter: blur(3px); z-index: 1900; }
+  .page-header, .app-wrapper.sidebar-collapsed .page-header { left: 0; min-height: 70px; padding: 10px 16px; gap: 12px; }
+  .content-area { padding-top: 70px; }
+  .header-cta span { display: none; }
+  .header-cta { padding: 0; width: 38px; justify-content: center; }
+  .page-footer { padding-inline: 16px; }
 }
-
-@media (max-width: 480px) {
-  :host {
-    --sidebar-collapsed: 64px;
-  }
-}
+@media (max-width: 520px) { .breadcrumbs, .user-details, .user-chevron, .header-icon-link { display: none; } .header-user { padding: 2px; border-radius: 11px; } .page-heading h1 { font-size: 1.08rem; } }

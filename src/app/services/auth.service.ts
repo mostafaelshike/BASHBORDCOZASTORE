@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, map, tap } from 'rxjs';
 import { jwtDecode } from 'jwt-decode';
 import { environment } from '../../environments/environment';
 
@@ -11,10 +11,24 @@ interface TokenPayload {
   role: string;
 }
 
+export interface UsersPage {
+  users: Array<{
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    role?: string;
+  }>;
+  pagination: {
+    limit: number;
+    hasMore: boolean;
+    nextCursor: string | null;
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   // رابط الباك اند من environment
-  private apiUrl = `${environment.apiUrl}/api/users`;
+  private apiUrl = `${environment.apiUrl.replace(/\/$/, '')}/users`;
 
   private tokenSubject = new BehaviorSubject<string | null>(localStorage.getItem('token'));
 
@@ -81,11 +95,27 @@ export class AuthService {
     this.tokenSubject.next(null);
   }
   getAllUsers(): Observable<any[]> {
-  return this.http.get<any[]>(`${this.apiUrl}`, {
-    headers: {
-      Authorization: `Bearer ${this.getToken() || ''}`
-    }
-  });
-}
+    return this.http.get<any>(`${this.apiUrl}`, {
+      params: { limit: 50 },
+      headers: {
+        Authorization: `Bearer ${this.getToken() || ''}`
+      }
+    }).pipe(
+      map(response => response?.users ?? response?.data ?? response)
+    );
+  }
+
+  getUsersPage(limit: number, cursor: string | null, search: string): Observable<UsersPage> {
+    const params: Record<string, string> = { limit: String(limit) };
+    if (cursor) params['cursor'] = cursor;
+    if (search) params['search'] = search;
+
+    return this.http.get<UsersPage>(this.apiUrl, {
+      params,
+      headers: {
+        Authorization: `Bearer ${this.getToken() || ''}`
+      }
+    });
+  }
 
 }

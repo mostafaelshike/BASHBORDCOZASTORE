@@ -2,34 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Bashbord</title>
-  <!-- Base href مضبوط على / عشان Angular Router يشتغل صح -->
+  <title>COZE STORE · Admin Workspace</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-   <link rel="icon" type="image/png" href="https://img.icons8.com/isometric-line/100/shopping-bag.png">
+  <meta name="theme-color" content="#044635">
+  <link rel="icon" type="image/png" href="https://img.icons8.com/isometric-line/100/shopping-bag.png">
 
-  <!-- Bootstrap CSS -->
+  <!-- Enterprise Typography (Latin + Arabic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap CSS & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-  <!-- Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 
-  <!-- Optional: تحسين الأداء للـ production -->
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
 </head>
 <body>
-  <!-- عنصر Angular الرئيسي -->
   <app-root></app-root>
-
-  <!-- Bootstrap JS Bundle (يشمل Popper) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-  <!-- Optional: تفعيل خدمة Angular production mode -->
-  <script>
-    // Angular production mode
-    if (window['ng']) {
-      ng.enableProdMode && ng.enableProdMode();
-    }
-  </script>
 </body>
 </html>

@@ -1,96 +1,176 @@
-<div class="container-fluid py-4 px-3 px-lg-4" style="background-color: #F0FDF4; min-height: 100vh;" dir="rtl">
+<main class="cz-page orders-page" dir="rtl" [attr.aria-busy]="loading">
+  <header class="cz-page-header orders-heading">
+    <div>
+      <span class="cz-kicker"><i class="bi bi-receipt"></i> إدارة المتجر</span>
+      <h1 class="cz-page-title">الطلبات</h1>
+      <p class="cz-page-subtitle">تابع الطلبات، راجع تفاصيلها، وحدّث حالة الشحن والتسليم بسهولة.</p>
+    </div>
+    <button class="cz-btn cz-btn-secondary" type="button" (click)="loadOrders()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" [class.spin-icon]="loading" aria-hidden="true"></i>
+      <span>{{ loading ? 'جارٍ التحديث...' : 'تحديث الطلبات' }}</span>
+    </button>
+  </header>
 
-  <!-- Header Section -->
-  <div class="row align-items-center mb-4 g-3">
-    <div class="col-12 col-md-6">
-      <h2 class="fw-bold mb-1" style="color: #047857; font-size: 24px;">إدارة الطلبات</h2>
-      <p class="text-secondary mb-0" style="font-size: 13px;">تابع طلبات العملاء، راقب الحالات، وقم بتحديثها بكل سهولة.</p>
-    </div>
-    <div class="col-12 col-md-6 d-flex justify-content-md-end gap-3">
-      <!-- بطاقة إجمالي الطلبات -->
-      <div class="stat-card px-4 py-3 rounded-4 bg-white shadow-sm text-center border-0" style="min-width: 130px; border-top: 4px solid #047857 !important;">
-        <div class="text-secondary mb-1" style="font-size: 12px;">إجمالي الطلبات</div>
-        <div class="fw-bold" style="font-size: 24px; color: #047857;">{{orders.length}}</div>
-      </div>
-      <!-- بطاقة قيد الانتظار -->
-      <div class="stat-card px-4 py-3 rounded-4 bg-white shadow-sm text-center border-0" style="min-width: 130px; border-top: 4px solid #10B981 !important;">
-        <div class="text-secondary mb-1" style="font-size: 12px;">قيد الانتظار</div>
-        <div class="fw-bold" style="font-size: 24px; color: #10B981;">{{ getPendingCount() }}</div>
-      </div>
-    </div>
+  <div class="mb-4" *ngIf="loading">
+    <app-loading-shimmer variant="stats" [count]="4"></app-loading-shimmer>
   </div>
 
-  <!-- Loading State -->
-  <div *ngIf="loading; else ordersContent">
-    <div class="p-4 bg-white rounded-4 shadow-sm">
+  <section class="cz-stat-grid" aria-label="ملخص الطلبات" *ngIf="!loading">
+    <article class="cz-stat-card">
+      <span class="cz-stat-icon"><i class="bi bi-box-seam"></i></span>
+      <div class="cz-stat-body">
+        <span class="cz-stat-label">إجمالي الطلبات</span>
+        <strong class="cz-stat-value">{{ orders.length }}</strong>
+      </div>
+    </article>
+    <article class="cz-stat-card">
+      <span class="cz-stat-icon warning"><i class="bi bi-hourglass-split"></i></span>
+      <div class="cz-stat-body">
+        <span class="cz-stat-label">قيد الانتظار</span>
+        <strong class="cz-stat-value">{{ getStatusCount('pending') }}</strong>
+      </div>
+    </article>
+    <article class="cz-stat-card">
+      <span class="cz-stat-icon indigo"><i class="bi bi-gear"></i></span>
+      <div class="cz-stat-body">
+        <span class="cz-stat-label">قيد المعالجة</span>
+        <strong class="cz-stat-value">{{ getStatusCount('processing') }}</strong>
+      </div>
+    </article>
+    <article class="cz-stat-card">
+      <span class="cz-stat-icon mint"><i class="bi bi-check2-circle"></i></span>
+      <div class="cz-stat-body">
+        <span class="cz-stat-label">تم التسليم</span>
+        <strong class="cz-stat-value">{{ getStatusCount('delivered') }}</strong>
+      </div>
+    </article>
+  </section>
+
+  <section class="cz-panel orders-panel">
+    <div class="cz-panel-header orders-panel-heading">
+      <div>
+        <h2 class="cz-panel-title">
+          سجل الطلبات
+          <span class="cz-count-pill">{{ filteredOrders.length }}</span>
+        </h2>
+        <p class="cz-panel-subtitle">ابحث برقم الطلب أو بريد العميل، وصفِّ النتائج حسب الحالة</p>
+      </div>
+
+      <div class="orders-controls">
+        <label class="cz-search-box orders-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input
+            type="search"
+            placeholder="ابحث برقم الطلب أو العميل..."
+            aria-label="ابحث في الطلبات"
+            [value]="searchTerm"
+            (input)="onSearchChange($any($event.target).value)">
+          <button
+            *ngIf="searchTerm"
+            type="button"
+            class="cz-clear-btn"
+            aria-label="مسح البحث"
+            (click)="onSearchChange('')">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </label>
+
+        <label class="cz-select-box orders-sort">
+          <i class="bi bi-sort-down" aria-hidden="true"></i>
+          <select aria-label="ترتيب الطلبات" [value]="sortBy" (change)="onSortChange($any($event.target).value)">
+            <option value="newest">الأحدث أولاً</option>
+            <option value="oldest">الأقدم أولاً</option>
+            <option value="highest">الأعلى قيمة</option>
+            <option value="lowest">الأقل قيمة</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="orders-filter-bar" role="tablist" aria-label="تصفية الطلبات حسب الحالة">
+      <button type="button" class="cz-filter-tab" [class.active]="statusFilter === 'all'" (click)="onStatusFilterChange('all')">
+        الكل <span>{{ orders.length }}</span>
+      </button>
+      <button type="button" class="cz-filter-tab" [class.active]="statusFilter === 'pending'" (click)="onStatusFilterChange('pending')">
+        قيد الانتظار <span>{{ getStatusCount('pending') }}</span>
+      </button>
+      <button type="button" class="cz-filter-tab" [class.active]="statusFilter === 'processing'" (click)="onStatusFilterChange('processing')">
+        قيد المعالجة <span>{{ getStatusCount('processing') }}</span>
+      </button>
+      <button type="button" class="cz-filter-tab" [class.active]="statusFilter === 'shipped'" (click)="onStatusFilterChange('shipped')">
+        تم الشحن <span>{{ getStatusCount('shipped') }}</span>
+      </button>
+      <button type="button" class="cz-filter-tab" [class.active]="statusFilter === 'delivered'" (click)="onStatusFilterChange('delivered')">
+        تم التسليم <span>{{ getStatusCount('delivered') }}</span>
+      </button>
+      <button type="button" class="cz-filter-tab" [class.active]="statusFilter === 'cancelled'" (click)="onStatusFilterChange('cancelled')">
+        ملغي <span>{{ getStatusCount('cancelled') }}</span>
+      </button>
+    </div>
+
+    <div *ngIf="loading" class="orders-loading">
       <app-loading-shimmer variant="table" [rows]="5"></app-loading-shimmer>
     </div>
-  </div>
 
-  <!-- Main Content -->
-  <ng-template #ordersContent>
+    <div *ngIf="!loading && loadError" class="cz-empty-state">
+      <span class="cz-empty-icon error"><i class="bi bi-exclamation-triangle"></i></span>
+      <h3>تعذر تحميل الطلبات</h3>
+      <p>حدث خطأ أثناء الاتصال بالخادم. تأكد من الاتصال وحاول مرة أخرى.</p>
+      <button type="button" class="cz-btn cz-btn-secondary" (click)="loadOrders()">
+        <i class="bi bi-arrow-repeat"></i> إعادة المحاولة
+      </button>
+    </div>
 
-    <!-- Desktop Table View -->
-    <div class="d-none d-lg-block">
-      <div class="table-card bg-white rounded-4 shadow-sm overflow-hidden">
-        <div class="table-responsive mb-0">
-          <table class="table align-middle mb-0 w-100">
+    <ng-container *ngIf="!loading && !loadError">
+      <ng-container *ngIf="filteredOrders.length; else emptyOrders">
+        <div class="orders-table-wrap">
+          <table class="cz-table orders-table">
             <thead>
               <tr>
-                <th class="text-end ps-4">رقم الطلب</th>
-                <th class="text-end">العميل</th>
-                <th class="text-end">المنتجات</th>
-                <th class="text-end">الإجمالي</th>
-                <th class="text-end">الحالة</th>
-                <th class="text-end">التاريخ</th>
-                <th class="text-center pe-4">إجراءات</th>
+                <th scope="col">رقم الطلب</th>
+                <th scope="col">العميل</th>
+                <th scope="col">المنتجات</th>
+                <th scope="col">الإجمالي</th>
+                <th scope="col">الحالة</th>
+                <th scope="col">تاريخ الطلب</th>
+                <th scope="col" class="actions-heading">الإجراءات</th>
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let order of orders" class="order-row">
-                <td class="ps-4 font-monospace fw-semibold text-secondary">
-                  #{{ order._id ? order._id.slice(-6) : 'N/A' }}
-                </td>
+              <tr *ngFor="let order of paginatedOrders">
+                <td><span class="order-number">#{{ order._id ? order._id.slice(-6) : 'N/A' }}</span></td>
                 <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <div class="avatar-icon text-success fs-4 d-flex align-items-center justify-content-center">
-                      <i class="bi bi-person-circle"></i>
-                    </div>
+                  <div class="customer-cell">
+                    <span class="customer-avatar"><i class="bi bi-person"></i></span>
                     <div>
-                      <div class="fw-semibold text-dark" style="font-size: 13px;">العميل</div>
-                      <div class="text-secondary" style="font-size: 12px;">{{ order['user']?.email || 'user@email.com' }}</div>
+                      <strong>عميل المتجر</strong>
+                      <span>{{ order['user']?.email || 'بيانات العميل غير متوفرة' }}</span>
                     </div>
                   </div>
                 </td>
+                <td><span class="items-count">{{ order.items.length || 0 }} منتجات</span></td>
+                <td class="order-total">{{ order.total | currency:'EGP':'symbol' }}</td>
                 <td>
-                  <span class="items-badge">{{ order.items?.length || 0 }} منتجات</span>
-                </td>
-                <td class="fw-bold font-monospace text-dark" style="font-size: 14px;">
-                  {{ order.total | currency:'EGP':'symbol' }}
-                </td>
-                <td>
-                  <span class="status-badge" [ngClass]="order.status?.toLowerCase()">
-                    {{ getStatusLabel(order.status) }}
+                  <span class="cz-badge" [ngClass]="order.status?.toLowerCase()">
+                    <span class="cz-badge-dot"></span>{{ getStatusLabel(order.status) }}
                   </span>
                 </td>
-                <td class="text-secondary" style="font-size: 13px;">
-                  {{ order['createdAt'] | date:'dd MMM yyyy' }}
-                </td>
-                <td class="pe-4 text-center">
-                  <div class="d-flex justify-content-center align-items-center gap-2">
-                    <button class="action-btn view" (click)="viewOrder(order)" title="عرض التفاصيل">
+                <td class="order-date">{{ order['createdAt'] | date:'dd MMM yyyy' }}</td>
+                <td>
+                  <div class="order-actions">
+                    <button class="action-btn details" type="button" (click)="viewOrder(order)" aria-label="عرض تفاصيل الطلب" title="عرض التفاصيل">
                       <i class="bi bi-eye"></i>
                     </button>
-                    <button class="action-btn process" (click)="updateStatus(order, 'processing')" [disabled]="order.status !== 'pending'" title="تغيير إلى معالجة">
+                    <button class="action-btn process" type="button" (click)="updateStatus(order, 'processing')" [disabled]="!canTransition(order.status, 'processing') || updatingId === order._id" aria-label="بدء معالجة الطلب" title="بدء المعالجة">
                       <i class="bi bi-gear"></i>
                     </button>
-                    <button class="action-btn ship" (click)="updateStatus(order, 'shipped')" [disabled]="order.status !== 'processing'" title="تغيير إلى شحن">
+                    <button class="action-btn ship" type="button" (click)="updateStatus(order, 'shipped')" [disabled]="!canTransition(order.status, 'shipped') || updatingId === order._id" aria-label="تسجيل شحن الطلب" title="تسجيل الشحن">
                       <i class="bi bi-truck"></i>
                     </button>
-                    <button class="action-btn deliver" (click)="updateStatus(order, 'delivered')" [disabled]="order.status !== 'shipped'" title="تغيير إلى تسليم">
-                      <i class="bi bi-check-circle"></i>
+                    <button class="action-btn deliver" type="button" (click)="updateStatus(order, 'delivered')" [disabled]="!canTransition(order.status, 'delivered') || updatingId === order._id" aria-label="تسجيل تسليم الطلب" title="تسجيل التسليم">
+                      <i class="bi bi-check2"></i>
                     </button>
-                    <button class="action-btn cancel" (click)="updateStatus(order, 'cancelled')" [disabled]="order.status === 'delivered' || order.status === 'cancelled'" title="إلغاء الطلب">
+                    <button class="action-btn cancel" type="button" (click)="updateStatus(order, 'cancelled')" [disabled]="!canTransition(order.status, 'cancelled') || updatingId === order._id" aria-label="إلغاء الطلب" title="إلغاء الطلب">
                       <i class="bi bi-x-lg"></i>
                     </button>
                   </div>
@@ -99,112 +179,197 @@
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
 
-    <!-- Mobile View -->
-    <div class="d-lg-none d-flex flex-column gap-3">
-      <div class="order-mobile-card bg-white rounded-4 p-3 shadow-sm" *ngFor="let order of orders">
-        <div class="card-header-mobile d-flex justify-content-between align-items-center mb-2">
-          <span class="font-monospace fw-semibold text-secondary" style="font-size: 13px;">#{{ order._id ? order._id.slice(-6) : 'N/A' }}</span>
-          <span class="status-badge" [ngClass]="order.status?.toLowerCase()">
-            {{ getStatusLabel(order.status) }}
+        <div class="mobile-orders">
+          <article class="mobile-order-card" *ngFor="let order of paginatedOrders">
+            <header class="mobile-order-heading">
+              <span class="order-number">#{{ order._id ? order._id.slice(-6) : 'N/A' }}</span>
+              <span class="cz-badge" [ngClass]="order.status?.toLowerCase()">
+                <span class="cz-badge-dot"></span>{{ getStatusLabel(order.status) }}
+              </span>
+            </header>
+            <div class="mobile-order-info">
+              <div class="customer-cell">
+                <span class="customer-avatar"><i class="bi bi-person"></i></span>
+                <div>
+                  <strong>عميل المتجر</strong>
+                  <span>{{ order['user']?.email || 'بيانات العميل غير متوفرة' }}</span>
+                </div>
+              </div>
+              <div class="mobile-order-meta">
+                <span><i class="bi bi-bag"></i>{{ order.items.length || 0 }} منتجات</span>
+                <span><i class="bi bi-calendar3"></i>{{ order['createdAt'] | date:'dd MMM yyyy' }}</span>
+              </div>
+              <div class="mobile-order-total">
+                <span>الإجمالي</span>
+                <strong>{{ order.total | currency:'EGP':'symbol' }}</strong>
+              </div>
+            </div>
+            <footer class="mobile-order-actions">
+              <button class="mobile-details-button" type="button" (click)="viewOrder(order)">
+                <i class="bi bi-eye"></i> التفاصيل
+              </button>
+              <div class="mobile-status-menu-wrap">
+                <button
+                  class="mobile-status-button"
+                  type="button"
+                  [disabled]="order.status === 'delivered' || order.status === 'cancelled'"
+                  (click)="toggleMobileMenu(order._id, $event)">
+                  <span>تحديث الحالة</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="mobile-status-menu" *ngIf="openMobileMenuId === order._id" (click)="$event.stopPropagation()">
+                  <button *ngIf="canTransition(order.status, 'processing')" type="button" (click)="updateStatus(order, 'processing')">قيد المعالجة</button>
+                  <button *ngIf="canTransition(order.status, 'shipped')" type="button" (click)="updateStatus(order, 'shipped')">تم الشحن</button>
+                  <button *ngIf="canTransition(order.status, 'delivered')" type="button" (click)="updateStatus(order, 'delivered')">تم التسليم</button>
+                  <button *ngIf="canTransition(order.status, 'cancelled')" type="button" class="cancel-option" (click)="updateStatus(order, 'cancelled')">إلغاء الطلب</button>
+                </div>
+              </div>
+            </footer>
+          </article>
+        </div>
+
+        <app-pagination
+          dir="rtl"
+          [pageIndex]="pageIndex"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="[6, 10, 20, 50]"
+          [itemCount]="paginatedOrders.length"
+          [totalItems]="filteredOrders.length"
+          ariaLabel="صفحات الطلبات"
+          (previousPage)="previousPage()"
+          (nextPage)="nextPage()"
+          (pageChange)="onPageChange($event)"
+          (pageSizeChange)="onPageSizeChange($event)">
+        </app-pagination>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #emptyOrders>
+      <div class="cz-empty-state">
+        <span class="cz-empty-icon"><i class="bi bi-inbox"></i></span>
+        <h3>{{ searchTerm || statusFilter !== 'all' ? 'لا توجد طلبات مطابقة' : 'لا توجد طلبات حتى الآن' }}</h3>
+        <p>{{ searchTerm || statusFilter !== 'all' ? 'جرّب تعديل البحث أو إزالة الفلتر المحدد.' : 'ستظهر طلبات العملاء هنا بمجرد وصولها إلى متجرك.' }}</p>
+        <button *ngIf="searchTerm || statusFilter !== 'all'" type="button" class="cz-btn cz-btn-secondary" (click)="clearFilters()">
+          <i class="bi bi-x-circle"></i> مسح الفلاتر
+        </button>
+      </div>
+    </ng-template>
+  </section>
+
+  <!-- Modern Angular Order Details Modal -->
+  <div class="order-modal-backdrop" *ngIf="selectedOrder" (click)="closeOrderModal()">
+    <section
+      class="order-modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="orderModalTitle"
+      (click)="$event.stopPropagation()">
+      <header class="order-modal-header">
+        <div>
+          <span class="modal-kicker">تفاصيل الطلب</span>
+          <h2 id="orderModalTitle">طلب #{{ selectedOrder._id.slice(-6) }}</h2>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="cz-badge" [ngClass]="selectedOrder.status?.toLowerCase()">
+            <span class="cz-badge-dot"></span>{{ getStatusLabel(selectedOrder.status) }}
           </span>
-        </div>
-        
-        <div class="card-body-mobile mb-3">
-          <div class="d-flex align-items-center gap-2 mb-2">
-            <i class="bi bi-person-circle text-success fs-5"></i>
-            <div>
-              <span class="fw-semibold text-dark d-block" style="font-size: 13px;">العميل</span>
-              <span class="text-secondary" style="font-size: 12px;">{{ order['user']?.email || 'user@email.com' }}</span>
-            </div>
-          </div>
-          <div class="d-flex justify-content-between align-items-center mt-2">
-            <span class="text-secondary" style="font-size: 12px;"><i class="bi bi-calendar3 me-1"></i>{{ order['createdAt'] | date:'shortDate' }}</span>
-            <span class="price-mobile font-monospace fw-bold text-dark" style="font-size: 15px;">{{ order.total | currency:'EGP':'symbol' }}</span>
-          </div>
-        </div>
-
-        <div class="card-actions-mobile d-flex gap-2 pt-3 border-top border-light">
-          <button class="btn btn-sm flex-grow-1 fw-medium text-white py-2" (click)="viewOrder(order)" style="background-color: #047857; border-radius: 8px; font-size: 13px;">
-            <i class="bi bi-eye me-1"></i> التفاصيل
+          <button type="button" class="modal-close" aria-label="إغلاق" (click)="closeOrderModal()">
+            <i class="bi bi-x-lg"></i>
           </button>
-          <div class="dropdown flex-grow-1">
-            <button class="btn btn-sm dropdown-toggle w-100 fw-medium py-2" type="button" data-bs-toggle="dropdown" style="background-color: #F0FDF4; border: 1px solid #34D399; border-radius: 8px; color: #047857; font-size: 13px;">
-              تحديث الحالة
-            </button>
-            <ul class="dropdown-menu shadow-sm border-0 rounded-3 p-1 text-end" dir="rtl">
-               <li><a class="dropdown-item py-2 rounded-2" (click)="updateStatus(order, 'processing')">قيد المعالجة</a></li>
-               <li><a class="dropdown-item py-2 rounded-2" (click)="updateStatus(order, 'shipped')">تم الشحن</a></li>
-               <li><a class="dropdown-item py-2 rounded-2" (click)="updateStatus(order, 'delivered')">تم التسليم</a></li>
-               <li><hr class="dropdown-divider"></li>
-               <li><a class="dropdown-item py-2 rounded-2 text-danger" (click)="updateStatus(order, 'cancelled')">إلغاء الطلب</a></li>
-            </ul>
+        </div>
+      </header>
+
+      <div class="order-modal-body">
+        <!-- Fulfillment Stepper -->
+        <div class="order-stepper" *ngIf="selectedOrder.status !== 'cancelled'">
+          <div class="order-step" *ngFor="let step of flowSteps" [ngClass]="getStepState(selectedOrder.status, step)">
+            <span class="step-node">
+              <i class="bi bi-check-lg" *ngIf="getStepState(selectedOrder.status, step) === 'done'"></i>
+              <span *ngIf="getStepState(selectedOrder.status, step) !== 'done'"></span>
+            </span>
+            <span class="step-label">{{ getStatusLabel(step) }}</span>
           </div>
         </div>
-      </div>
-    </div>
-  </ng-template>
 
-  <!-- Order Details Modal -->
-  <div class="modal fade" id="orderModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content border-0 rounded-4 overflow-hidden shadow">
-        <div class="modal-header border-0 px-4 py-3" style="background-color: #F0FDF4;">
-          <h5 class="modal-title fw-bold" style="color: #047857; font-size: 17px;">تفاصيل الطلب #{{selectedOrder?._id?.slice(-6)}}</h5>
-
+        <div class="order-detail-grid">
+          <section class="detail-card">
+            <h3><i class="bi bi-geo-alt"></i> عنوان الشحن</h3>
+            <strong>{{ selectedOrder['shippingAddress']?.fullName || 'غير متوفر' }}</strong>
+            <p>{{ selectedOrder['shippingAddress']?.street || 'العنوان غير متوفر' }}, {{ selectedOrder['shippingAddress']?.city || '' }}</p>
+            <span><i class="bi bi-telephone"></i> {{ selectedOrder['shippingAddress']?.phone || 'رقم الهاتف غير متوفر' }}</span>
+          </section>
+          <section class="detail-card">
+            <h3><i class="bi bi-credit-card"></i> الدفع والحالة</h3>
+            <p>طريقة الدفع <strong>{{ selectedOrder['payment']?.method || 'نقداً' }}</strong></p>
+            <div class="detail-status">
+              <span>تاريخ الطلب</span>
+              <strong>{{ selectedOrder['createdAt'] | date:'dd MMM yyyy, HH:mm' }}</strong>
+            </div>
+          </section>
         </div>
-        <div class="modal-body p-4" *ngIf="selectedOrder">
-          <div class="row g-3">
-            <div class="col-md-6">
-              <h6 class="small fw-bold text-secondary mb-2">بيانات الشحن</h6>
-              <div class="p-3 rounded-3" style="background-color: #F0FDF4;">
-                <p class="mb-1 fw-semibold" style="color: #047857; font-size: 14px;">{{ selectedOrder['shippingAddress']?.fullName || 'غير متوفر' }}</p>
-                <p class="mb-1 small text-secondary">{{ selectedOrder['shippingAddress']?.street }}, {{ selectedOrder['shippingAddress']?.city }}</p>
-                <p class="mb-0 small text-secondary">هاتف: {{ selectedOrder['shippingAddress']?.phone || 'غير متوفر' }}</p>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <h6 class="small fw-bold text-secondary mb-2">الدفع والحالة</h6>
-              <div class="p-3 rounded-3" style="background-color: #F0FDF4;">
-                <p class="mb-1 small text-secondary">طريقة الدفع: <strong style="color: #047857;">{{ selectedOrder['payment']?.method || 'نقداً' }}</strong></p>
-                <p class="mb-0 small text-secondary d-flex align-items-center gap-2 mt-2">
-                  <span>الحالة:</span>
-                  <span class="status-badge" [ngClass]="selectedOrder.status?.toLowerCase()">
-                    {{ getStatusLabel(selectedOrder.status) }}
-                  </span>
-                </p>
-              </div>
-            </div>
-            <div class="col-12">
-              <h6 class="small fw-bold text-secondary mb-2">المنتجات المطلوبة</h6>
-              <div class="rounded-3 overflow-hidden border border-success-subtle">
-                <table class="table mb-0 small">
-                  <thead>
-                    <tr style="background-color: #F0FDF4;">
-                      <th class="py-2 fw-semibold text-secondary border-0 ps-3">المنتج</th>
-                      <th class="py-2 text-center fw-semibold text-secondary border-0">الكمية</th>
-                      <th class="py-2 text-end fw-semibold text-secondary border-0 pe-3">السعر</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let item of selectedOrder.items">
-                      <td class="py-3 fw-semibold border-0 ps-3" style="color: #047857;">{{ item.name }} <span class="text-muted fw-normal">({{item.size}})</span></td>
-                      <td class="py-3 text-center font-monospace border-0">{{ item.quantity }}</td>
-                      <td class="py-3 text-end fw-semibold font-monospace border-0 pe-3" style="color: #047857;">{{ item.price | currency:'EGP':'symbol' }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
+
+        <section class="detail-items">
+          <div class="detail-items-heading">
+            <h3>المنتجات المطلوبة</h3>
+            <span class="cz-count-pill">{{ selectedOrder.items.length || 0 }}</span>
           </div>
-        </div>
-        <div class="modal-footer border-0 px-4 py-3" style="background-color: #F0FDF4;">
-          <button type="button" class="btn px-4 py-2 fw-medium text-white" data-bs-dismiss="modal" style="background-color: #047857; border-radius: 8px;">إغلاق</button>
+          <div class="detail-table-wrap">
+            <table class="detail-table">
+              <thead>
+                <tr><th>المنتج</th><th>المقاس</th><th>الكمية</th><th>السعر</th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of selectedOrder.items">
+                  <td>{{ item.name }}</td>
+                  <td>{{ item.size || '—' }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ item.price | currency:'EGP':'symbol' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="detail-total">
+          <span>إجمالي الطلب</span>
+          <strong>{{ selectedOrder.total | currency:'EGP':'symbol' }}</strong>
         </div>
       </div>
-    </div>
+
+      <footer class="order-modal-footer">
+        <div class="modal-quick-actions">
+          <button
+            *ngIf="canTransition(selectedOrder.status, 'processing')"
+            type="button"
+            class="cz-btn cz-btn-soft"
+            (click)="updateStatus(selectedOrder, 'processing')">
+            <i class="bi bi-gear"></i> بدء المعالجة
+          </button>
+          <button
+            *ngIf="canTransition(selectedOrder.status, 'shipped')"
+            type="button"
+            class="cz-btn cz-btn-soft"
+            (click)="updateStatus(selectedOrder, 'shipped')">
+            <i class="bi bi-truck"></i> تسجيل الشحن
+          </button>
+          <button
+            *ngIf="canTransition(selectedOrder.status, 'delivered')"
+            type="button"
+            class="cz-btn cz-btn-primary"
+            (click)="updateStatus(selectedOrder, 'delivered')">
+            <i class="bi bi-check2"></i> تأكيد التسليم
+          </button>
+          <button
+            *ngIf="canTransition(selectedOrder.status, 'cancelled')"
+            type="button"
+            class="cz-btn cz-btn-danger-outline"
+            (click)="updateStatus(selectedOrder, 'cancelled')">
+            <i class="bi bi-x-lg"></i> إلغاء الطلب
+          </button>
+        </div>
+        <button type="button" class="cz-btn cz-btn-secondary" (click)="closeOrderModal()">إغلاق</button>
+      </footer>
+    </section>
   </div>
-
-</div>
+</main>

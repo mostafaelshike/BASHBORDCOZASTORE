@@ -1,45 +1,106 @@
-<div class="login-page">
-  <div class="login-box">
-    
-    <div class="box-title">
-      <h1>Admin Portal</h1>
-      <p>Log in to manage your dashboard</p>
-    </div>
+<main class="login-page" dir="rtl">
+  <div class="login-shell">
+    <section class="login-panel">
+      <a class="brand-lockup" aria-label="Coze Store">
+        <span class="brand-symbol"><i class="bi bi-bag-heart-fill"></i></span>
+        <span>COZE <b>STORE</b></span>
+      </a>
 
-    <form (ngSubmit)="login()">
-
-      <div class="field">
-        <label>Email Address</label>
-        <input
-          type="email"
-          [(ngModel)]="email"
-          name="email"
-          required
-          placeholder="name@example.com"
-          style="background-color: #ffffff;"
-        />
+      <div class="login-intro">
+        <span class="welcome-kicker">لوحة تحكم المتجر</span>
+        <h1>مرحبًا بعودتك</h1>
+        <p>سجّل الدخول لمتابعة متجرك وإدارة طلباتك ومنتجاتك.</p>
       </div>
 
-      <div class="field">
-        <label>Password</label>
-        <input
-          type="password"
-          [(ngModel)]="password"
-          name="password"
-          required
-          placeholder="••••••••"
-          style="background-color: #ffffff;"
-        />
+      <form class="login-form" (ngSubmit)="login()">
+        <label class="login-field">
+          <span>البريد الإلكتروني</span>
+          <div class="input-shell">
+            <i class="bi bi-envelope" aria-hidden="true"></i>
+            <input
+              type="email"
+              [(ngModel)]="email"
+              name="email"
+              required
+              maxlength="254"
+              autocomplete="username"
+              placeholder="name@example.com"
+              dir="ltr">
+          </div>
+        </label>
+
+        <label class="login-field">
+          <span>كلمة المرور</span>
+          <div class="input-shell">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              [(ngModel)]="password"
+              name="password"
+              required
+              maxlength="72"
+              autocomplete="current-password"
+              placeholder="أدخل كلمة المرور">
+            <button
+              class="password-toggle"
+              type="button"
+              [attr.aria-label]="showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
+              [attr.aria-pressed]="showPassword"
+              (click)="showPassword = !showPassword">
+              <i [class]="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+            </button>
+          </div>
+        </label>
+
+        <div class="login-error" *ngIf="errorMessage" role="alert">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <button type="submit" class="login-submit" [disabled]="loading">
+          <span class="spinner-border spinner-border-sm" *ngIf="loading" aria-hidden="true"></span>
+          <i class="bi bi-box-arrow-in-left" *ngIf="!loading" aria-hidden="true"></i>
+          {{ loading ? 'جارٍ تسجيل الدخول...' : 'تسجيل الدخول' }}
+          <i class="bi bi-arrow-left submit-arrow" *ngIf="!loading" aria-hidden="true"></i>
+        </button>
+      </form>
+
+      <div class="login-security">
+        <i class="bi bi-shield-lock"></i>
+        <span>دخول آمن إلى مساحة إدارة متجرك</span>
+      </div>
+    </section>
+
+    <aside class="login-showcase" aria-label="إدارة المتجر بسهولة">
+      <div class="showcase-orb orb-one"></div>
+      <div class="showcase-orb orb-two"></div>
+      <div class="showcase-content">
+        <span class="showcase-kicker"><i class="bi bi-stars"></i> كل متجرك في مكان واحد</span>
+        <h2>إدارة أسهل.<br>رؤية أوضح.</h2>
+        <p>من الطلبات اليومية إلى تفاصيل المنتجات، تابع أعمالك من لوحة تحكم واحدة.</p>
+
+        <div class="showcase-preview">
+          <div class="preview-topbar">
+            <div class="preview-brand"><span></span> نظرة عامة</div>
+            <div class="preview-dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="preview-stats">
+            <div><span>الطلبات</span><strong>١٢٨</strong><small><i class="bi bi-arrow-up-left"></i> ٨٪</small></div>
+            <div><span>المنتجات</span><strong>٤٦</strong><small><i class="bi bi-box-seam"></i> بالمخزون</small></div>
+          </div>
+          <div class="preview-chart">
+            <span style="height: 38%"></span><span style="height: 55%"></span><span style="height: 46%"></span>
+            <span style="height: 72%"></span><span style="height: 62%"></span><span style="height: 88%"></span>
+            <span style="height: 75%"></span><span style="height: 96%"></span>
+          </div>
+          <div class="preview-footer"><span><i></i> أداء المتجر</span><b>هذا الشهر</b></div>
+        </div>
       </div>
 
-      <div class="alert-error" *ngIf="errorMessage">
-        {{ errorMessage }}
-      </div>
-
-      <button type="submit" [disabled]="loading" class="btn-main">
-        {{ loading ? 'Signing in...' : 'Sign In' }}
-      </button>
-
-    </form>
+      <footer class="showcase-footer">
+        <span>COZE STORE</span>
+        <span>مساحة عملك تبدأ من هنا</span>
+      </footer>
+    </aside>
   </div>
-</div>
+</main>

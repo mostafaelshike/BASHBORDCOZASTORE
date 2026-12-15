@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  apiUrl: 'https://backend-coral-three-89.vercel.app',
+  apiUrl: 'https://backcozestore-1m0orpor5-mostafa-elshikes-projects.vercel.app/api',
 };

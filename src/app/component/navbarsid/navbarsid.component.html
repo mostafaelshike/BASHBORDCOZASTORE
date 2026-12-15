@@ -1,18 +1,79 @@
-<nav class="sidebar" [class.collapsed]="!isOpen">
-  <div class="sidebar-header" (click)="toggleSidebar()">
-    <i class="bi bi-cpu-fill logo-icon"></i>
-    <span class="logo-text">MyBrand</span>
+<nav class="sidebar" [class.collapsed]="!isOpen" aria-label="Main navigation">
+  <div class="sidebar-header">
+    <a class="brand-link" routerLink="/" (click)="onNavClick()">
+      <span class="logo-mark"><i class="bi bi-bag-heart-fill logo-icon"></i></span>
+      <span class="brand-meta">
+        <span class="logo-text">COZE STORE</span>
+        <span class="logo-sub">Admin Console</span>
+      </span>
+    </a>
+    <button
+      type="button"
+      class="mobile-close-btn"
+      aria-label="Close navigation menu"
+      (click)="closeMobileSidebar()">
+      <i class="bi bi-x-lg"></i>
+    </button>
   </div>
 
-  <ul class="nav-list">
-    <li *ngFor="let item of navItems" 
-        [routerLink]="item.path" 
-        routerLinkActive="active" 
-        [routerLinkActiveOptions]="{exact: true}"
-        [attr.data-tooltip]="item.label"
-        (click)="onNavClick()">
-      <i [class]="item.icon"></i>
-      <span class="text">{{ item.label }}</span>
-    </li>
-  </ul>
+  <div class="sidebar-scroll">
+    <div class="nav-group" *ngFor="let group of navGroups">
+      <span class="nav-group-label">{{ group.title }}</span>
+      <ul class="nav-list">
+        <ng-container *ngFor="let item of group.items">
+          <!-- Standard Link -->
+          <li *ngIf="!item.children">
+            <a
+              class="nav-link-item"
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: !!item.exact }"
+              [attr.data-tooltip]="item.label"
+              (click)="onNavClick()">
+              <i [class]="item.icon" aria-hidden="true"></i>
+              <span class="text">{{ item.label }}</span>
+            </a>
+          </li>
+
+          <!-- Expandable Nested Group -->
+          <li *ngIf="item.children" class="nav-has-children" [class.expanded]="isGroupExpanded(item.id)">
+            <button
+              type="button"
+              class="nav-link-item nav-group-toggle"
+              [class.active-parent]="isProductsSectionActive()"
+              [attr.aria-expanded]="isGroupExpanded(item.id)"
+              [attr.data-tooltip]="item.label"
+              (click)="toggleGroup(item)">
+              <i [class]="item.icon" aria-hidden="true"></i>
+              <span class="text">{{ item.label }}</span>
+              <i class="bi bi-chevron-down chevron" aria-hidden="true"></i>
+            </button>
+
+            <div class="submenu-collapse">
+              <ul class="submenu-list">
+                <li *ngFor="let child of item.children">
+                  <a
+                    class="submenu-link"
+                    [routerLink]="child.path"
+                    routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: true }"
+                    (click)="onNavClick()">
+                    <span class="submenu-dot" aria-hidden="true"></span>
+                    <span>{{ child.label }}</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </li>
+        </ng-container>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <button class="logout-button" type="button" (click)="logout()" data-tooltip="Sign out">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+      <span class="text">Sign out</span>
+    </button>
+  </div>
 </nav>

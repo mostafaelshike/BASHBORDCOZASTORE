@@ -4,9 +4,89 @@
   <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
 
   <main class="content-area">
+    <header class="page-header">
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Toggle navigation"
+        [attr.aria-expanded]="isOpen$ | async"
+        (click)="toggleSidebar()">
+        <i class="bi" [ngClass]="(isOpen$ | async) ? 'bi-layout-sidebar-inset' : 'bi-list'"></i>
+      </button>
+
+      <div class="page-heading">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ng-container *ngFor="let crumb of breadcrumbs; let last = last">
+            <a *ngIf="crumb.path && !last" [routerLink]="crumb.path" class="crumb-link">{{ crumb.label }}</a>
+            <span *ngIf="!crumb.path || last" class="crumb-current">{{ crumb.label }}</span>
+            <i *ngIf="!last" class="bi bi-chevron-right crumb-sep" aria-hidden="true"></i>
+          </ng-container>
+        </nav>
+        <h1>{{ pageTitle }}</h1>
+      </div>
+
+      <div class="header-actions">
+        <a routerLink="/creat-product" class="header-cta" title="Add new product">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          <span>New Product</span>
+        </a>
+
+        <a routerLink="/order" class="header-icon-link" aria-label="View orders" title="Orders">
+          <i class="bi bi-receipt"></i>
+        </a>
+
+        <div class="profile-menu-wrap">
+          <button
+            type="button"
+            class="header-user"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="profileMenuOpen"
+            (click)="toggleProfileMenu($event)">
+            <div class="user-avatar">{{ userInitials }}</div>
+            <div class="user-details">
+              <strong>{{ userDisplayName }}</strong>
+              <span>{{ currentUser.role || 'Admin' }}</span>
+            </div>
+            <i class="bi bi-chevron-down user-chevron" [class.rotated]="profileMenuOpen" aria-hidden="true"></i>
+          </button>
+
+          <div class="profile-dropdown" *ngIf="profileMenuOpen" role="menu" aria-label="Account menu">
+            <div class="dropdown-user-card">
+              <div class="user-avatar">{{ userInitials }}</div>
+              <div class="dropdown-user-meta">
+                <strong>{{ userDisplayName }}</strong>
+                <span>{{ currentUser.email || 'admin@cozestore.com' }}</span>
+              </div>
+            </div>
+            <div class="dropdown-links">
+              <a routerLink="/settings" role="menuitem" (click)="closeProfileMenu()">
+                <i class="bi bi-sliders"></i> Workspace Settings
+              </a>
+              <a routerLink="/reports" role="menuitem" (click)="closeProfileMenu()">
+                <i class="bi bi-graph-up-arrow"></i> Analytics Reports
+              </a>
+              <a routerLink="/order" role="menuitem" (click)="closeProfileMenu()">
+                <i class="bi bi-receipt-cutoff"></i> Manage Orders
+              </a>
+            </div>
+            <div class="dropdown-footer">
+              <button type="button" class="dropdown-logout" role="menuitem" (click)="signOut()">
+                <i class="bi bi-box-arrow-right"></i> Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
     <div class="page-container">
       <router-outlet></router-outlet>
     </div>
+
+    <footer class="page-footer">
+      <span>© {{ currentYear }} COZE STORE</span>
+      <span>Enterprise Admin Workspace</span>
+    </footer>
   </main>
 
   <app-notification-center></app-notification-center>

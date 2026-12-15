@@ -2,9 +2,11 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 export type DialogType = 'confirm' | 'alert';
+export type DialogVariant = 'danger' | 'primary' | 'warning' | 'info';
 
 export interface DialogConfig {
   type: DialogType;
+  variant?: DialogVariant;
   title: string;
   message: string;
   confirmText?: string;
@@ -17,12 +19,23 @@ export class DialogService {
   private dialogSubject = new BehaviorSubject<DialogConfig | null>(null);
   readonly dialog$: Observable<DialogConfig | null> = this.dialogSubject.asObservable();
 
-  confirm(title: string, message: string, confirmText = 'Yes', cancelText = 'Cancel'): Promise<boolean> {
-    return this.open({ type: 'confirm', title, message, confirmText, cancelText });
+  confirm(
+    title: string,
+    message: string,
+    confirmText = 'Yes',
+    cancelText = 'Cancel',
+    variant: DialogVariant = 'danger'
+  ): Promise<boolean> {
+    return this.open({ type: 'confirm', variant, title, message, confirmText, cancelText });
   }
 
-  alert(title: string, message: string, confirmText = 'Okay'): Promise<void> {
-    return this.open({ type: 'alert', title, message, confirmText });
+  alert(
+    title: string,
+    message: string,
+    confirmText = 'Okay',
+    variant: DialogVariant = 'info'
+  ): Promise<void> {
+    return this.open({ type: 'alert', variant, title, message, confirmText });
   }
 
   private open(config: DialogConfig): Promise<any> {
@@ -32,7 +45,7 @@ export class DialogService {
   }
 
   close(): void {
-    this.dialogSubject.next(null);
+    this.resolve(false);
   }
 
   resolve(result: boolean | void): void {

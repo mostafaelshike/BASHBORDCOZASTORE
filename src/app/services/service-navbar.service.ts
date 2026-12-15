@@ -4,16 +4,19 @@ import { BehaviorSubject } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
-// service-navbar.service.ts
 export class SidebarService {
-  private isOpen = new BehaviorSubject<boolean>(window.innerWidth > 992); // يبدأ مفتوح فقط في الشاشات الكبيرة
+  private isOpen = new BehaviorSubject<boolean>(typeof window !== 'undefined' ? window.innerWidth > 992 : true);
   isOpen$ = this.isOpen.asObservable();
 
-  toggle() {
+  toggle(): void {
     this.isOpen.next(!this.isOpen.value);
   }
 
-  close() {
+  open(): void {
+    this.isOpen.next(true);
+  }
+
+  close(): void {
     this.isOpen.next(false);
   }
 }

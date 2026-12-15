@@ -1,137 +1,259 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { NotificationService } from '../../services/notification.service';
+import { DialogService } from '../../services/dialog.service';
+
+interface WorkspacePreferences {
+  name: string;
+  currency: string;
+  language: string;
+}
+
+type SettingsTab = 'all' | 'account' | 'workspace';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   template: `
-    <div class="container-fluid py-3" style="background-color: #F0FDF4; min-height: 100vh;">
-      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <main class="cz-page settings-page" dir="rtl">
+      <header class="cz-page-header">
         <div>
-          <h2 class="mb-1 fw-bold" style="color: #047857;">Profile & Workspace Info</h2>
-          <p class="text-muted mb-0">Update your personal details, workspace name, and regional settings.</p>
+          <span class="cz-kicker"><i class="bi bi-sliders"></i> تخصيص المتجر</span>
+          <h1 class="cz-page-title">الإعدادات</h1>
+          <p class="cz-page-subtitle">إدارة معلومات حسابك وتفضيلات مساحة العمل والأمان.</p>
         </div>
-        
-        <!-- مجموعة الأزرار في الأعلى -->
-        <div class="d-flex gap-2">
-          <button class="btn px-4 py-2 text-white fw-bold rounded-pill shadow-sm" style="background-color: #10B981; border: none;">Save Changes</button>
-          
-          <!-- زر تسجيل الخروج -->
-          <button class="btn px-3 py-2 fw-bold rounded-pill shadow-sm text-danger border-danger bg-white" 
-                  (click)="showLogoutModal = true">
-            <i class="bi bi-box-arrow-right me-1"></i> Logout
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <button class="cz-btn cz-btn-primary" type="submit" form="workspace-form">
+            <i class="bi bi-check2"></i> حفظ التغييرات
+          </button>
+          <button class="cz-btn cz-btn-danger-outline" type="button" (click)="logout()">
+            <i class="bi bi-box-arrow-right"></i> تسجيل الخروج
           </button>
         </div>
+      </header>
+
+      <div class="settings-tabs" role="tablist" aria-label="أقسام الإعدادات">
+        <button type="button" class="cz-filter-tab" [class.active]="activeTab === 'all'" (click)="activeTab = 'all'">
+          الكل
+        </button>
+        <button type="button" class="cz-filter-tab" [class.active]="activeTab === 'account'" (click)="activeTab = 'account'">
+          <i class="bi bi-person-vcard"></i> الحساب
+        </button>
+        <button type="button" class="cz-filter-tab" [class.active]="activeTab === 'workspace'" (click)="activeTab = 'workspace'">
+          <i class="bi bi-shop-window"></i> مساحة العمل
+        </button>
       </div>
 
-      <div class="row g-4">
-        <!-- قسم البيانات الشخصية -->
-        <div class="col-12 col-lg-6">
-          <div class="glass-card p-4 bg-white shadow-sm border-0 rounded-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-              <h5 class="fw-bold mb-0" style="color: #047857;">Personal Information</h5>
-              <i class="bi bi-person-badge fs-4" style="color: #10B981;"></i>
+      <section class="settings-layout">
+        <article class="cz-panel settings-card" *ngIf="activeTab === 'all' || activeTab === 'account'">
+          <header class="cz-panel-header">
+            <div>
+              <h2 class="cz-panel-title">معلومات الحساب</h2>
+              <p class="cz-panel-subtitle">بيانات الملف الشخصي والصلاحيات</p>
             </div>
-            
-            <div class="mb-3">
-              <label class="form-label text-secondary small fw-bold">Full Name</label>
-              <input type="text" class="form-control custom-input" [value]="profile.name" />
+            <span class="settings-card-icon"><i class="bi bi-person-vcard"></i></span>
+          </header>
+
+          <div class="settings-card-body">
+            <div class="account-identity">
+              <span class="account-avatar">{{ getInitials(profile.name) }}</span>
+              <div class="account-meta">
+                <strong>{{ profile.name }}</strong>
+                <span class="cz-badge success">
+                  <span class="cz-badge-dot"></span> {{ profile.role }}
+                </span>
+              </div>
             </div>
 
-            <div class="mb-3">
-              <label class="form-label text-secondary small fw-bold">Email Address</label>
-              <input type="email" class="form-control custom-input" [value]="profile.email" />
+            <div class="account-fields">
+              <div class="account-field">
+                <span>البريد الإلكتروني</span>
+                <strong>{{ profile.email }}</strong>
+              </div>
+              <div class="account-field">
+                <span>نوع الحساب</span>
+                <strong>{{ profile.role }}</strong>
+              </div>
             </div>
 
-            <div class="mb-2">
-              <label class="form-label text-secondary small fw-bold">Phone Number</label>
-              <input type="text" class="form-control custom-input" [value]="profile.phone" />
+            <div class="settings-note">
+              <i class="bi bi-info-circle"></i>
+              <span>تعرض هذه البيانات معلومات الحساب الحالي. لتغيير بيانات الحساب تواصل مع مسؤول النظام.</span>
             </div>
           </div>
-        </div>
+        </article>
 
-        <!-- قسم إعدادات مساحة العمل -->
-        <div class="col-12 col-lg-6">
-          <div class="glass-card p-4 bg-white shadow-sm border-0 rounded-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-              <h5 class="fw-bold mb-0" style="color: #047857;">Workspace Details</h5>
-              <i class="bi bi-building fs-4" style="color: #10B981;"></i>
+        <article class="cz-panel settings-card" *ngIf="activeTab === 'all' || activeTab === 'workspace'">
+          <header class="cz-panel-header">
+            <div>
+              <h2 class="cz-panel-title">تفضيلات المتجر</h2>
+              <p class="cz-panel-subtitle">تخصيص اسم مساحة العمل والعملة واللغة</p>
             </div>
+            <span class="settings-card-icon workspace-icon"><i class="bi bi-shop-window"></i></span>
+          </header>
 
-            <div class="mb-3">
-              <label class="form-label text-secondary small fw-bold">Workspace Name</label>
-              <input type="text" class="form-control custom-input" [value]="workspace.name" />
-            </div>
+          <div class="settings-card-body">
+            <form id="workspace-form" (ngSubmit)="saveSettings()">
+              <label class="settings-field">
+                <span>اسم مساحة العمل</span>
+                <div class="settings-input-wrap">
+                  <i class="bi bi-building"></i>
+                  <input type="text" name="workspaceName" [(ngModel)]="workspace.name" maxlength="80" required>
+                </div>
+              </label>
 
-            <div class="mb-3">
-              <label class="form-label text-secondary small fw-bold">Default Currency</label>
-              <select class="form-select custom-input">
-                <option *ngFor="let curr of workspace.currencies" [selected]="curr === workspace.selectedCurrency">{{ curr }}</option>
-              </select>
-            </div>
+              <div class="settings-field-grid">
+                <label class="settings-field">
+                  <span>العملة المفضلة</span>
+                  <select name="currency" [(ngModel)]="workspace.currency">
+                    <option value="EGP">الجنيه المصري (EGP)</option>
+                    <option value="USD">الدولار الأمريكي (USD)</option>
+                    <option value="SAR">الريال السعودي (SAR)</option>
+                    <option value="EUR">اليورو (EUR)</option>
+                  </select>
+                </label>
 
-            <div class="mb-2">
-              <label class="form-label text-secondary small fw-bold">Language</label>
-              <select class="form-select custom-input">
-                <option *ngFor="let lang of workspace.languages" [selected]="lang === workspace.selectedLanguage">{{ lang }}</option>
-              </select>
-            </div>
+                <label class="settings-field">
+                  <span>اللغة المفضلة</span>
+                  <select name="language" [(ngModel)]="workspace.language">
+                    <option value="ar">العربية</option>
+                    <option value="en">English</option>
+                    <option value="fr">Français</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="settings-note">
+                <i class="bi bi-device-hdd"></i>
+                <span>تُحفظ هذه التفضيلات محليًا على هذا الجهاز.</span>
+              </div>
+
+              <div class="workspace-actions">
+                <button class="cz-btn cz-btn-primary" type="submit">
+                  <i class="bi bi-check2"></i> حفظ التفضيلات
+                </button>
+                <button class="cz-btn cz-btn-secondary" type="button" (click)="resetDefaults()">
+                  استعادة الافتراضي
+                </button>
+              </div>
+            </form>
           </div>
-        </div>
-      </div>
-
-      <!-- نافذة تأكيد الخروج (Dialog / Modal) -->
-      <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" *ngIf="showLogoutModal">
-        <div class="modal-dialog modal-dialog-centered">
-          <div class="modal-content border-0 rounded-4 p-3 shadow-lg">
-            <div class="modal-header border-0 pb-0">
-              <h5 class="modal-title fw-bold" style="color: #047857;">Confirm Logout</h5>
-              <button type="button" class="btn-close" (click)="showLogoutModal = false"></button>
-            </div>
-            <div class="modal-body text-secondary">
-              Are you sure you want to log out of your account? You will need to sign in again to access your dashboard.
-            </div>
-            <div class="modal-footer border-0 pt-0">
-              <button type="button" class="btn btn-light rounded-pill px-4 fw-bold text-muted" (click)="showLogoutModal = false">Cancel</button>
-              <button type="button" class="btn rounded-pill px-4 fw-bold text-white" style="background-color: #10B981;" (click)="confirmLogout()">Yes, Logout</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
+        </article>
+      </section>
+    </main>
   `,
   styles: [
-    '.glass-card { border-radius: 20px; transition: transform 0.2s ease; }',
-    '.custom-input { padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid #e2e8f0; background-color: #f8fafc; font-size: 0.95rem; }',
-    '.custom-input:focus { background-color: #ffffff; border-color: #10B981; box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.15); }'
+    ':host { display: block; color: var(--ink-800, #1d3429); }',
+    '.settings-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }',
+    '.settings-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }',
+    '.settings-card-body { padding: 20px 22px; }',
+    '.settings-card-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--success-bg); color: var(--brand-600); font-size: 1.1rem; }',
+    '.workspace-icon { background: var(--indigo-bg, #f1f2ff); color: var(--indigo-600, #545eaf); }',
+    '.account-identity { display: flex; align-items: center; gap: 14px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-subtle); }',
+    `.account-avatar {
+      width: 52px; height: 52px; display: grid; flex: 0 0 auto; place-items: center;
+      border: 1px solid var(--success-border); border-radius: 15px;
+      background: linear-gradient(145deg, #eff9f2, #dff1e5); color: var(--brand-700); font-size: 1.05rem; font-weight: 800;
+    }`,
+    '.account-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }',
+    '.account-meta strong { color: var(--ink-900); font-size: 0.94rem; font-weight: 800; }',
+    '.account-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }',
+    '.account-field { min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 13px; border: 1px solid var(--border-subtle); border-radius: 12px; }',
+    '.account-field span { color: var(--ink-400); font-size: 0.72rem; font-weight: 600; }',
+    '.account-field strong { overflow: hidden; color: var(--ink-800); font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; }',
+    '.settings-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; padding: 11px 13px; border-radius: 10px; background: var(--bg-subtle); color: var(--ink-500); font-size: 0.74rem; line-height: 1.55; }',
+    '.settings-note i { flex: 0 0 auto; margin-top: 2px; color: var(--brand-600); }',
+    '.settings-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; color: var(--ink-700); font-size: 0.78rem; font-weight: 700; }',
+    '.settings-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }',
+    '.settings-input-wrap { position: relative; }',
+    '.settings-input-wrap > i { position: absolute; top: 50%; right: 12px; color: var(--ink-400); transform: translateY(-50%); }',
+    `.settings-field input, .settings-field select {
+      width: 100%; min-height: 43px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: 10px;
+      outline: 0; background: var(--bg-subtle); color: var(--ink-900); font: inherit; font-size: 0.82rem; font-weight: 500;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }`,
+    '.settings-field input { padding-right: 36px; }',
+    '.settings-field input:focus, .settings-field select:focus { background: #fff; border-color: var(--brand-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); }',
+    '.workspace-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }',
+    '@media (max-width: 880px) { .settings-layout { grid-template-columns: 1fr; } }',
+    '@media (max-width: 580px) { .settings-field-grid, .account-fields { grid-template-columns: 1fr; } }'
   ]
 })
-export class SettingsComponent {
-  // حقن خدمة الـ Router
-  private router = inject(Router);
+export class SettingsComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly notifications = inject(NotificationService);
+  private readonly dialogService = inject(DialogService);
+  private readonly storageKey = 'coze-store-workspace-preferences';
 
-  showLogoutModal = false;
-
-  profile = {
-    name: 'Ahmed Mohamed',
-    email: 'ahmed.mohamed@example.com',
-    phone: '+20 101 234 5678'
+  activeTab: SettingsTab = 'all';
+  profile = { name: 'مستخدم', email: 'غير متوفر', role: 'مستخدم' };
+  workspace: WorkspacePreferences = {
+    name: 'Coze Store',
+    currency: 'EGP',
+    language: 'ar'
   };
 
-  workspace = {
-    name: 'Emerald Enterprise Hub',
-    currencies: ['USD ($)', 'EUR (€)', 'EGP (EGP)', 'SAR (SAR)'],
-    selectedCurrency: 'USD ($)',
-    languages: ['English', 'Arabic', 'French'],
-    selectedLanguage: 'English'
-  };
+  ngOnInit(): void {
+    const user = this.authService.currentUser;
+    this.profile = {
+      name: [user.firstName, user.lastName].filter(Boolean).join(' ') || 'مستخدم',
+      email: user.email || 'غير متوفر',
+      role: user.role || 'مستخدم'
+    };
 
-  confirmLogout() {
-    this.showLogoutModal = false;
-    // التوجيه لصفحة تسجيل الدخول بنجاح
-    this.router.navigate(['/login']);
+    try {
+      const saved = localStorage.getItem(this.storageKey);
+      if (saved) {
+        this.workspace = { ...this.workspace, ...JSON.parse(saved) as Partial<WorkspacePreferences> };
+      }
+    } catch (error) {
+      console.error('Unable to load workspace preferences:', error);
+      this.notifications.warning('تعذر تحميل التفضيلات', 'سيتم استخدام الإعدادات الافتراضية.');
+    }
+  }
+
+  getInitials(name: string): string {
+    return name.split(/\s+/).slice(0, 2).map(part => part[0] || '').join('') || 'م';
+  }
+
+  saveSettings(): void {
+    const name = this.workspace.name.trim();
+    if (!name) {
+      this.notifications.warning('اسم مساحة العمل مطلوب', 'أدخل اسمًا قبل حفظ التفضيلات.');
+      return;
+    }
+
+    this.workspace.name = name;
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(this.workspace));
+      this.notifications.success('تم الحفظ', 'تم حفظ تفضيلات مساحة العمل على هذا الجهاز.');
+    } catch (error) {
+      console.error('Unable to save workspace preferences:', error);
+      this.notifications.error('تعذر الحفظ', 'لم نتمكن من حفظ التفضيلات على هذا الجهاز.');
+    }
+  }
+
+  resetDefaults(): void {
+    this.workspace = { name: 'Coze Store', currency: 'EGP', language: 'ar' };
+    this.saveSettings();
+  }
+
+  async logout(): Promise<void> {
+    const confirmed = await this.dialogService.confirm(
+      'تسجيل الخروج؟',
+      'هل تريد إنهاء جلستك الحالية والخروج من لوحة التحكم؟',
+      'تسجيل الخروج',
+      'إلغاء',
+      'danger'
+    );
+    if (!confirmed) return;
+
+    this.authService.logout();
+    await this.router.navigate(['/login']);
   }
 }

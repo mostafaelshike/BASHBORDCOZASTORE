@@ -1,81 +1,179 @@
-<div class="container-fluid py-5 px-4 px-lg-5" style="background-color: #F0FDF4; min-height: 100vh;">
-  <div class="custom-card p-4 p-md-5 bg-white rounded-4 shadow-sm border-0 mx-auto" style="max-width: 800px;">
-    
-    <h2 class="text-center mb-4 fw-bold" style="color: #047857;">Edit Product</h2>
+<section class="cz-page product-studio" [attr.aria-busy]="loading">
+  <header class="cz-page-header">
+    <div>
+      <a routerLink="/product" class="back-link">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to catalog</span>
+      </a>
+      <h2 class="cz-page-title">Edit product</h2>
+      <p class="cz-page-subtitle">Refine product pricing, inventory details, sizes, and media gallery.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2" *ngIf="!loading && !loadError">
+      <a routerLink="/product" class="cz-btn cz-btn-secondary">Cancel</a>
+      <button type="button" class="cz-btn cz-btn-primary" [disabled]="submitting" (click)="submit()">
+        <span class="spinner-border spinner-border-sm" *ngIf="submitting" aria-hidden="true"></span>
+        <i class="bi bi-check2-circle" *ngIf="!submitting" aria-hidden="true"></i>
+        <span>{{ submitting ? 'Updating...' : 'Update Product' }}</span>
+      </button>
+    </div>
+  </header>
 
-    <form [formGroup]="productForm" (ngSubmit)="submit()" class="row g-3">
-      
-      <!-- Name -->
-      <div class="col-12 col-md-6">
-        <label class="form-label fw-semibold" style="color: #047857;">Name</label>
-        <input type="text" formControlName="name" class="form-control shadow-sm" style="border-color: #34D399;" />
-        <small class="text-danger" *ngIf="productForm.get('name')?.touched && productForm.get('name')?.invalid">Name is required.</small>
-      </div>
-
-      <!-- Price -->
-      <div class="col-12 col-md-6">
-        <label class="form-label fw-semibold" style="color: #047857;">Price</label>
-        <input type="number" formControlName="price" class="form-control shadow-sm" style="border-color: #34D399;" />
-        <small class="text-danger" *ngIf="productForm.get('price')?.touched && productForm.get('price')?.invalid">Price must be 0 or greater.</small>
-      </div>
-
-      <!-- Description -->
-      <div class="col-12">
-        <label class="form-label fw-semibold" style="color: #047857;">Description</label>
-        <textarea formControlName="description" rows="3" class="form-control shadow-sm" style="border-color: #34D399;"></textarea>
-        <small class="text-danger" *ngIf="productForm.get('description')?.touched && productForm.get('description')?.invalid">Description is required.</small>
-      </div>
-
-      <!-- Category -->
-      <div class="col-12 col-md-6">
-        <label class="form-label fw-semibold" style="color: #047857;">Category</label>
-        <select formControlName="category" class="form-select shadow-sm" style="border-color: #34D399;">
-          <option value="">Select category</option>
-          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
-        </select>
-        <small class="text-danger" *ngIf="productForm.get('category')?.touched && productForm.get('category')?.invalid">Category is required.</small>
-      </div>
-
-      <!-- Section Type -->
-      <div class="col-12 col-md-6">
-        <label class="form-label fw-semibold" style="color: #047857;">Section Type</label>
-        <select formControlName="sectionType" class="form-select shadow-sm" style="border-color: #34D399;">
-          <option value="">Select section type</option>
-          <option *ngFor="let sec of sectionTypes" [value]="sec">{{ sec }}</option>
-        </select>
-        <small class="text-danger" *ngIf="productForm.get('sectionType')?.touched && productForm.get('sectionType')?.invalid">Section type is required.</small>
-      </div>
-
-      <!-- Sizes -->
-      <div class="col-12">
-        <label class="form-label fw-semibold" style="color: #047857;">Sizes</label>
-        <div class="d-flex flex-wrap gap-3 p-3 rounded-3" style="background-color: #F0FDF4; border: 1px solid #34D399;">
-          <div *ngFor="let size of sizes" class="form-check">
-            <input type="checkbox" class="form-check-input shadow-none" style="border-color: #10B981;" (change)="onSizeChange(size, $event)" [checked]="sizesArray.value.includes(size)" />
-            <label class="form-check-label fw-medium" style="color: #047857;">{{ size }}</label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Images -->
-      <div class="col-12">
-        <label class="form-label fw-semibold" style="color: #047857;">Images</label>
-        <input type="file" multiple (change)="onFileChange($event)" class="form-control shadow-sm" style="border-color: #34D399;" />
-        <div class="mt-3 d-flex flex-wrap gap-2">
-          <div *ngFor="let img of previewImages; let i = index" class="position-relative">
-            <img [src]="img.url" width="80" height="80" class="border rounded-3 shadow-sm object-fit-cover" style="border-color: #34D399 !important;" />
-            <button type="button" (click)="removeImage(i)" class="btn btn-sm text-white position-absolute top-0 end-0 m-1 rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="background-color: #ef4444; width: 22px; height: 22px; padding:0; font-size:12px; line-height:1;" title="Remove">&times;</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Submit Button -->
-      <div class="col-12 text-center mt-4">
-        <button type="submit" class="btn px-5 py-2 fw-semibold text-white shadow-sm" [disabled]="submitting" style="background-color: #10B981; border: none;">
-          {{ submitting ? 'Updating...' : 'Update Product' }}
-        </button>
-      </div>
-
-    </form>
+  <div *ngIf="loading">
+    <app-loading-shimmer variant="form"></app-loading-shimmer>
   </div>
-</div>
+
+  <div class="cz-panel" *ngIf="!loading && loadError">
+    <div class="cz-empty-state">
+      <span class="cz-empty-icon error"><i class="bi bi-exclamation-triangle"></i></span>
+      <h3>Unable to load product</h3>
+      <p>The product details could not be retrieved. It may have been removed or the server is unreachable.</p>
+      <div class="d-flex gap-2">
+        <a routerLink="/product" class="cz-btn cz-btn-secondary">Back to catalog</a>
+        <button type="button" class="cz-btn cz-btn-primary" (click)="loadProduct(productId)">Retry</button>
+      </div>
+    </div>
+  </div>
+
+  <form *ngIf="!loading && !loadError" [formGroup]="productForm" (ngSubmit)="submit()" class="studio-grid">
+    <div class="studio-main">
+      <article class="cz-panel studio-card">
+        <header class="cz-panel-header">
+          <div>
+            <h3 class="cz-panel-title">Basic Information</h3>
+            <p class="cz-panel-subtitle">Update product title, pricing, and description</p>
+          </div>
+          <span class="step-badge">01</span>
+        </header>
+        <div class="studio-card-body">
+          <div class="studio-field-row">
+            <label class="studio-field">
+              <span>Product Name <b>*</b></span>
+              <input type="text" formControlName="name" placeholder="Product name" maxlength="120">
+              <small *ngIf="productForm.get('name')?.touched && productForm.get('name')?.invalid">Product name is required.</small>
+            </label>
+
+            <label class="studio-field">
+              <span>Price (USD) <b>*</b></span>
+              <div class="studio-price-wrap">
+                <span>$</span>
+                <input type="number" formControlName="price" min="0" step="0.01" placeholder="0.00">
+              </div>
+              <small *ngIf="productForm.get('price')?.touched && productForm.get('price')?.invalid">Price must be 0 or greater.</small>
+            </label>
+          </div>
+
+          <label class="studio-field">
+            <span>Description <b>*</b></span>
+            <textarea formControlName="description" rows="4" maxlength="5000" placeholder="Product description..."></textarea>
+            <small *ngIf="productForm.get('description')?.touched && productForm.get('description')?.invalid">Description is required.</small>
+          </label>
+        </div>
+      </article>
+
+      <article class="cz-panel studio-card">
+        <header class="cz-panel-header">
+          <div>
+            <h3 class="cz-panel-title">Available Sizes</h3>
+            <p class="cz-panel-subtitle">Toggle size availability for this item</p>
+          </div>
+          <span class="step-badge">02</span>
+        </header>
+        <div class="studio-card-body">
+          <div class="size-chips">
+            <label class="size-chip" *ngFor="let size of sizes">
+              <input type="checkbox" (change)="onSizeChange(size, $event)" [checked]="sizesArray.value.includes(size)">
+              <span>{{ size }}</span>
+            </label>
+          </div>
+        </div>
+      </article>
+
+      <article class="cz-panel studio-card">
+        <header class="cz-panel-header">
+          <div>
+            <h3 class="cz-panel-title">Product Media</h3>
+            <p class="cz-panel-subtitle">Manage existing images or add new ones (up to 5 total)</p>
+          </div>
+          <span class="cz-count-pill">{{ previewImages.length }} / 5</span>
+        </header>
+        <div class="studio-card-body">
+          <label class="studio-dropzone" [class.disabled]="previewImages.length >= 5">
+            <input type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.bmp,.gif,.heic,.heif,.tif,.tiff" multiple [disabled]="previewImages.length >= 5" (change)="onFileChange($event)">
+            <span class="dropzone-icon"><i class="bi bi-cloud-arrow-up"></i></span>
+            <strong>Click to add more images</strong>
+            <span>PNG, JPG or WEBP · Up to 5 files</span>
+          </label>
+
+          <div class="media-grid" *ngIf="previewImages.length">
+            <div class="media-thumb" *ngFor="let img of previewImages; let i = index">
+              <img [src]="img.url" [alt]="'Image ' + (i + 1)">
+              <span class="cover-tag" *ngIf="i === 0">Cover</span>
+              <button type="button" class="remove-media" aria-label="Remove image" (click)="removeImage(i)">
+                <i class="bi bi-x"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <aside class="studio-aside">
+      <article class="cz-panel studio-card">
+        <header class="cz-panel-header">
+          <div>
+            <h3 class="cz-panel-title">Organization</h3>
+            <p class="cz-panel-subtitle">Storefront placement & taxonomy</p>
+          </div>
+          <span class="step-badge">03</span>
+        </header>
+        <div class="studio-card-body">
+          <label class="studio-field">
+            <span>Category <b>*</b></span>
+            <select formControlName="category">
+              <option value="">Select category</option>
+              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+            <small *ngIf="productForm.get('category')?.touched && productForm.get('category')?.invalid">Category is required.</small>
+          </label>
+
+          <label class="studio-field">
+            <span>Section Type <b>*</b></span>
+            <select formControlName="sectionType">
+              <option value="">Select section type</option>
+              <option *ngFor="let sec of sectionTypes" [value]="sec">{{ sec }}</option>
+            </select>
+            <small *ngIf="productForm.get('sectionType')?.touched && productForm.get('sectionType')?.invalid">Section type is required.</small>
+          </label>
+        </div>
+      </article>
+
+      <article class="cz-panel studio-card">
+        <header class="cz-panel-header">
+          <div>
+            <h3 class="cz-panel-title">Live Card Preview</h3>
+            <p class="cz-panel-subtitle">Updated storefront appearance</p>
+          </div>
+        </header>
+        <div class="studio-card-body">
+          <div class="live-preview-card">
+            <div class="preview-media">
+              <img *ngIf="previewImages.length" [src]="previewImages[0].url" alt="Product cover preview">
+              <div class="preview-empty" *ngIf="!previewImages.length">
+                <i class="bi bi-image"></i>
+                <span>No cover selected</span>
+              </div>
+              <span class="preview-cat">{{ productForm.value.category || 'Category' }}</span>
+            </div>
+            <div class="preview-meta">
+              <div class="preview-top">
+                <strong>{{ productForm.value.name || 'Product title' }}</strong>
+                <span>{{ (productForm.value.price || 0) | currency }}</span>
+              </div>
+              <p>{{ productForm.value.description || 'Product description preview.' }}</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </aside>
+  </form>
+</section>

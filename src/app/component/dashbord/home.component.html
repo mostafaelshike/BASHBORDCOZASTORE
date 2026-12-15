@@ -1,157 +1,215 @@
-<div class="enterprise-dashboard container-fluid py-4 px-4" style="background-color: #F0FDF4; min-height: 100vh;">
-  <!-- Top Header Navigation Bar -->
-  <div class="row align-items-center mb-5 pb-2 border-bottom border-success border-opacity-25">
-    <div class="col-12 col-md-7">
-      <div class="d-flex align-items-center gap-3">
-        <div class="brand-glow-icon">
-          <i class="bi bi-layers-fill" style="color: #047857;"></i>
-        </div>
+<section class="cz-page enterprise-dashboard" [attr.aria-busy]="loading">
+  <!-- Executive Top Header -->
+  <header class="cz-page-header dash-header">
+    <div>
+      <div class="dash-status-row">
+        <span class="cz-kicker"><i class="bi bi-layers-fill"></i> Enterprise Core</span>
+        <span class="api-pill" [ngClass]="'status-' + apiStatus">
+          <span class="live-pulse-dot"></span>
+          {{ apiStatus === 'loading' ? 'SYNCING API' : apiStatus === 'connected' ? 'LIVE CONNECTED' : 'SYNC ERROR' }}
+        </span>
+      </div>
+      <h2 class="cz-page-title">Executive Dashboard</h2>
+      <p class="cz-page-subtitle">Real-time store revenue, inventory health, and fulfillment pipeline.</p>
+    </div>
+
+    <div class="dash-controls">
+      <div class="clock-pill">
+        <i class="bi bi-clock-history" aria-hidden="true"></i>
+        <span>{{ currentTime }}</span>
+      </div>
+      <button
+        type="button"
+        class="cz-btn cz-btn-secondary"
+        (click)="loadDashboardData()"
+        [disabled]="loading"
+        aria-label="Refresh dashboard data">
+        <i class="bi bi-arrow-clockwise" [class.spin-icon]="loading" aria-hidden="true"></i>
+        <span>{{ loading ? 'Syncing...' : 'Refresh' }}</span>
+      </button>
+      <a routerLink="/creat-product" class="cz-btn cz-btn-primary">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <span>Add Product</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- API Error Alert Banner -->
+  <div class="dash-error-banner" *ngIf="!loading && apiStatus === 'error'" role="alert">
+    <div class="dash-error-copy">
+      <i class="bi bi-wifi-off"></i>
+      <div>
+        <strong>Unable to sync live metrics</strong>
+        <span>Check your backend server connection and try refreshing.</span>
+      </div>
+    </div>
+    <button type="button" class="cz-btn cz-btn-danger-outline" (click)="loadDashboardData()">
+      <i class="bi bi-arrow-repeat"></i> Retry Sync
+    </button>
+  </div>
+
+  <!-- KPI Stat Cards -->
+  <div class="mb-4" *ngIf="loading">
+    <app-loading-shimmer variant="stats" [count]="4"></app-loading-shimmer>
+  </div>
+
+  <div class="cz-stat-grid dash-reveal" *ngIf="!loading">
+    <a
+      *ngFor="let card of cards; let index = index"
+      [routerLink]="card.route || null"
+      class="cz-stat-card dash-stat-link"
+      [style.animation-delay]="(index * 55) + 'ms'">
+      <span class="cz-stat-icon" [ngClass]="card.tone">
+        <i [class]="card.icon" aria-hidden="true"></i>
+      </span>
+      <div class="cz-stat-body">
+        <span class="cz-stat-label">{{ card.title }}</span>
+        <strong class="cz-stat-value">{{ card.value }}</strong>
+        <span class="cz-stat-meta">{{ card.subtitle }}</span>
+      </div>
+      <i class="bi bi-arrow-up-right stat-arrow" aria-hidden="true"></i>
+    </a>
+  </div>
+
+  <!-- Analytics Charts -->
+  <div class="dash-charts-grid">
+    <article class="cz-panel dash-panel">
+      <header class="cz-panel-header">
         <div>
-          <div class="d-flex align-items-center gap-2">
-            <span class="badge fw-semibold px-2 py-1" style="background-color: #D1FAE5; color: #047857;">Enterprise Core</span>
-            <span class="live-pulse-dot" style="background-color: #10B981;"></span>
-            <small class="text-muted font-monospace">SYSTEM ONLINE</small>
-          </div>
-          <h2 class="fw-extrabold text-dark mt-1 mb-0 tracking-tight">Executive Dashboard</h2>
+          <h3 class="cz-panel-title">Performance Analytics</h3>
+          <p class="cz-panel-subtitle">Confirmed order revenue over the last 6 months</p>
+        </div>
+        <span class="cz-badge success">
+          <span class="cz-badge-dot"></span> Live Stream
+        </span>
+      </header>
+      <div class="chart-body chart-body-line">
+        <canvas id="salesChart"></canvas>
+        <div class="chart-overlay-skeleton" *ngIf="loading">
+          <app-loading-shimmer variant="chart-line"></app-loading-shimmer>
         </div>
       </div>
-    </div>
-    <div class="col-12 col-md-5 text-md-end mt-3 mt-md-0">
-      <div class="d-inline-flex align-items-center gap-3 bg-white px-3 py-2 rounded-pill border border-success border-opacity-25 shadow-sm">
-        <i class="bi bi-clock-history" style="color: #10B981;"></i>
-        <span class="text-secondary small font-monospace">{{ currentTime }}</span>
-        <button class="btn btn-sm rounded-circle text-white" style="background-color: #10B981;" (click)="loadDashboardData()" title="Refresh Matrix">
-          <i class="bi bi-arrow-clockwise"></i>
-        </button>
+    </article>
+
+    <article class="cz-panel dash-panel">
+      <header class="cz-panel-header">
+        <div>
+          <h3 class="cz-panel-title">Payment Methods</h3>
+          <p class="cz-panel-subtitle">Distribution across confirmed orders</p>
+        </div>
+        <span class="cz-count-pill">{{ totalConfirmedPayments }}</span>
+      </header>
+      <div class="chart-body chart-body-donut">
+        <canvas id="revenueChart"></canvas>
+        <div class="chart-overlay-skeleton" *ngIf="loading">
+          <app-loading-shimmer variant="chart-donut"></app-loading-shimmer>
+        </div>
       </div>
-    </div>
+    </article>
   </div>
 
-  <!-- Metric Cards Grid -->
-  <div class="row g-4 mb-4" *ngIf="!loading; else loadingTpl">
-    <div class="col-12 col-sm-6 col-xl-3" *ngFor="let card of cards">
-      <div class="card border-0 h-100 shadow-sm" style="background-color: #ffffff;">
-        <div class="card-body p-4">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <span class="text-muted fw-medium text-uppercase small tracking-wider">{{ card.title }}</span>
-            <div class="metric-icon-box p-2 rounded" style="background-color: #F0FDF4; color: #10B981;">
-              <i [class]="card.icon"></i>
+  <!-- Recent Transactions & Activity Feed -->
+  <div class="dash-bottom-grid">
+    <article class="cz-panel dash-panel">
+      <header class="cz-panel-header">
+        <div>
+          <h3 class="cz-panel-title">
+            Recent Transactions
+            <span class="cz-count-pill" *ngIf="!loading">{{ recentOrders.length }}</span>
+          </h3>
+          <p class="cz-panel-subtitle">Latest customer orders received from the store API</p>
+        </div>
+        <a routerLink="/order" class="cz-btn cz-btn-soft">
+          <span>View All Orders</span>
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+      </header>
+
+      <div class="p-3" *ngIf="loading">
+        <app-loading-shimmer variant="table" [rows]="5"></app-loading-shimmer>
+      </div>
+
+      <div class="cz-table-wrap" *ngIf="!loading && recentOrders.length">
+        <table class="cz-table">
+          <thead>
+            <tr>
+              <th scope="col">Customer</th>
+              <th scope="col">Items</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-end">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of recentOrders; let index = index" class="dash-row" [style.animation-delay]="(index * 45) + 'ms'">
+              <td>
+                <div class="tx-customer">
+                  <span class="tx-avatar">{{ getCustomerInitial(order.customer) }}</span>
+                  <div>
+                    <strong>{{ order.customer }}</strong>
+                    <span *ngIf="order.date">{{ order.date }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="tx-product" [title]="order.product">{{ order.product }}</span>
+              </td>
+              <td>
+                <span class="cz-badge" [ngClass]="order.status.toLowerCase()">
+                  <span class="cz-badge-dot"></span>
+                  {{ order.status | titlecase }}
+                </span>
+              </td>
+              <td class="text-end tx-amount">{{ order.amount }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cz-empty-state" *ngIf="!loading && !recentOrders.length">
+        <span class="cz-empty-icon"><i class="bi bi-receipt"></i></span>
+        <h3>No recent transactions</h3>
+        <p>Incoming orders will appear here automatically once placed.</p>
+      </div>
+    </article>
+
+    <article class="cz-panel dash-panel">
+      <header class="cz-panel-header">
+        <div>
+          <h3 class="cz-panel-title">Recent Order Activity</h3>
+          <p class="cz-panel-subtitle">Latest order state updates</p>
+        </div>
+        <span class="activity-head-icon"><i class="bi bi-activity"></i></span>
+      </header>
+
+      <div class="activity-body">
+        <app-loading-shimmer *ngIf="loading" variant="activity" [rows]="4"></app-loading-shimmer>
+
+        <div class="timeline-feed" *ngIf="!loading && recentActivity.length">
+          <div
+            class="timeline-item"
+            *ngFor="let activity of recentActivity; let last = last; let index = index"
+            [class.is-last]="last"
+            [style.animation-delay]="(index * 55) + 'ms'">
+            <div class="timeline-track">
+              <span class="timeline-dot" [class.warning]="activity.type === 'warning'"></span>
+              <span class="timeline-line" *ngIf="!last"></span>
             </div>
-          </div>
-          <div class="d-flex align-items-baseline justify-content-between">
-            <h3 class="fw-bold text-dark mb-0">{{ card.value }}</h3>
-            <span class="badge small fw-semibold" style="background-color: #D1FAE5; color: #047857;" *ngIf="card.isPositive">
-              <i class="bi bi-arrow-up-short"></i> {{ card.change }}
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Loading Skeleton State -->
-  <ng-template #loadingTpl>
-    <div class="row g-4 mb-4">
-      <div class="col-12 col-sm-6 col-xl-3" *ngFor="let i of [1,2,3,4]">
-        <div class="p-4 placeholder-wave bg-white rounded shadow-sm">
-          <div class="placeholder bg-secondary rounded w-50 mb-3" style="height: 15px;"></div>
-          <div class="placeholder bg-secondary rounded w-75" style="height: 35px;"></div>
-        </div>
-      </div>
-    </div>
-  </ng-template>
-
-  <!-- Charts Section -->
-  <div class="row g-4 mb-4">
-    <div class="col-12 col-lg-8">
-      <div class="bg-white p-4 h-100 d-flex flex-column rounded shadow-sm">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h5 class="fw-bold text-dark mb-1">Performance Analytics</h5>
-            <p class="text-muted small mb-0">Real-time volume throughput and trend lines</p>
-          </div>
-          <span class="badge border border-success text-success px-3 py-2 font-monospace" style="background-color: #F0FDF4;">Live Stream</span>
-        </div>
-        <div class="flex-grow-1 position-relative" style="min-height: 320px;">
-          <canvas id="salesChart"></canvas>
-        </div>
-      </div>
-    </div>
-    
-    <div class="col-12 col-lg-4">
-      <div class="bg-white p-4 h-100 d-flex flex-column rounded shadow-sm">
-        <div class="mb-3">
-          <h5 class="fw-bold text-dark mb-1">Revenue Channels</h5>
-          <p class="text-muted small mb-0">Distribution across revenue streams</p>
-        </div>
-        <div class="flex-grow-1 position-relative d-flex align-items-center justify-content-center" style="min-height: 280px;">
-          <canvas id="revenueChart"></canvas>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tables & Activity Stream -->
-  <div class="row g-4">
-    <div class="col-12 col-xl-8">
-      <div class="bg-white p-4 h-100 rounded shadow-sm">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h5 class="fw-bold text-dark mb-1">Recent Transactions</h5>
-            <p class="text-muted small mb-0">Latest verified data nodes processed</p>
-          </div>
-          <button class="btn btn-sm px-3 rounded-pill font-monospace text-white" style="background-color: #10B981;">View All Logs</button>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-borderless align-middle mb-0">
-            <thead>
-              <tr class="text-muted font-monospace small border-bottom border-success border-opacity-25">
-                <th class="py-3">CLIENT TYPE</th>
-                <th class="py-3">RESOURCE</th>
-                <th class="py-3">STATUS</th>
-                <th class="py-3 text-end">AMOUNT</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let order of recentOrders" class="border-bottom border-light">
-                <td class="py-3 text-dark fw-medium">{{ order.customer }}</td>
-                <td class="py-3 text-secondary">{{ order.product }}</td>
-                <td class="py-3">
-                  <span class="badge rounded-pill px-3 py-1 font-monospace" [ngClass]="{
-                    'bg-success-subtle text-success': order.status === 'Completed' || order.status === 'Available',
-                    'bg-warning-subtle text-warning': order.status === 'Processing',
-                    'bg-info-subtle text-info': order.status === 'Pending'
-                  }">{{ order.status }}</span>
-                </td>
-                <td class="py-3 text-end fw-bold font-monospace" style="color: #047857;">{{ order.amount }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-12 col-xl-4">
-      <div class="bg-white p-4 h-100 rounded shadow-sm">
-        <div class="mb-4">
-          <h5 class="fw-bold text-dark mb-1">Security & System Log</h5>
-          <p class="text-muted small mb-0">Autonomous engine background activities</p>
-        </div>
-        <div class="timeline-feed">
-          <div class="timeline-item d-flex pb-4 mb-3 position-relative border-bottom border-light" *ngFor="let activity of recentActivity; let last = last" [class.border-0]="last">
-            <div class="timeline-marker me-3">
-              <div class="marker-dot rounded-circle" style="width: 10px; height: 10px; background-color: #34D399;"></div>
-            </div>
-            <div class="flex-grow-1">
-              <div class="d-flex justify-content-between align-items-center">
-                <span class="text-dark fw-semibold small">{{ activity.user }}</span>
-                <span class="text-muted font-monospace x-small">{{ activity.time }}</span>
+            <div class="timeline-content">
+              <div class="timeline-top">
+                <strong>{{ activity.user }}</strong>
+                <span *ngIf="activity.time">{{ activity.time }}</span>
               </div>
-              <p class="text-secondary small mb-0 mt-1">{{ activity.action }}</p>
+              <p>{{ activity.action }}</p>
             </div>
           </div>
         </div>
+
+        <div class="cz-empty-state compact" *ngIf="!loading && !recentActivity.length">
+          <span class="cz-empty-icon"><i class="bi bi-clock"></i></span>
+          <h3>No activity yet</h3>
+          <p>Order status transitions will show up in this feed.</p>
+        </div>
       </div>
-    </div>
+    </article>
   </div>
-</div>
+</section>

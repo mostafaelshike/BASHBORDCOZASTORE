@@ -1,13 +1,29 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 
+export interface ProductPage<T = any> {
+  data: T[];
+  pagination: {
+    limit: number;
+    hasMore: boolean;
+    nextCursor: string | null;
+  };
+}
+
+export interface ProductPageRequest {
+  limit: number;
+  cursor?: string | null;
+  category?: string;
+  search?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProductService {
-  private apiUrl = `${environment.apiUrl}/api/products`;
+  private apiUrl = `${environment.apiUrl.replace(/\/$/, '')}/products`;
 
   constructor(private http: HttpClient, private auth: AuthService) {}
 
@@ -20,7 +36,6 @@ export class ProductService {
   /** ======================= Products CRUD ======================= */
   createProduct(formData: FormData): Observable<any> {
     if (!formData.has('sectionType')) {
-      console.warn('⚠️ sectionType is missing in FormData');
     }
     return this.http.post(this.apiUrl, formData, { headers: this.getAuthHeaders() }).pipe(
       catchError(err => {
@@ -43,7 +58,19 @@ export class ProductService {
   }
 
   getAllProducts(): Observable<any[]> {
-    return this.http.get<any[]>(this.apiUrl).pipe(
+    return this.http.get<any>(this.apiUrl, { params: { limit: 50 } }).pipe(
+      map(response => Array.isArray(response) ? response : response?.data ?? []),
+      catchError(err => throwError(() => err))
+    );
+  }
+
+  getProductPage(query: ProductPageRequest): Observable<ProductPage> {
+    const params: Record<string, string> = { limit: String(query.limit) };
+    if (query.cursor) params['cursor'] = query.cursor;
+    if (query.category) params['category'] = query.category;
+    if (query.search) params['q'] = query.search;
+
+    return this.http.get<ProductPage>(this.apiUrl, { params }).pipe(
       catchError(err => throwError(() => err))
     );
   }

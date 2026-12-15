@@ -1,91 +1,382 @@
-<div class="custom-dashboard container-fluid py-5 px-4 px-lg-5" style="background-color: #F0FDF4; min-height: 100vh;">
-  
-  <!-- Header Section -->
-  <div class="row align-items-center mb-5">
-    <div class="col-12 col-md-6 mb-3 mb-md-0">
-      <h1 class="page-title fw-bold mb-1" style="color: #047857;">Products Management</h1>
-      <p class="page-subtitle text-secondary mb-0">Manage your inventory, pricing, and system assets with precision.</p>
+<section class="products-page" [attr.aria-busy]="loading">
+  <div class="products-heading">
+    <div>
+      <span class="section-kicker"><i class="bi bi-box-seam"></i> INVENTORY</span>
+      <h2>Product catalog</h2>
+      <p>Keep your store organized, update pricing, and manage product variants.</p>
     </div>
-    <div class="col-12 col-md-6 d-flex align-items-center justify-content-md-end gap-3 flex-wrap">
-      <div class="search-wrapper position-relative">
-        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" style="color: #047857;"></i>
-        <input type="text" class="form-control custom-search ps-5 shadow-sm" placeholder="Search catalog..." (input)="filterProducts($event)" style="border-color: #34D399;">
-      </div>
-      <button class="btn px-4 d-inline-flex align-items-center gap-2 fw-semibold text-white shadow-sm" routerLink="/creat-product" style="background-color: #10B981; border: none;">
+    <div class="d-flex align-items-center gap-2">
+      <button class="cz-btn cz-btn-secondary" type="button" (click)="loadProducts()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" [class.spin-icon]="loading" aria-hidden="true"></i>
+        <span>Refresh</span>
+      </button>
+      <button class="primary-button" type="button" (click)="openCreateModal()">
         <i class="bi bi-plus-lg"></i>
-        <span>Add Product</span>
+        <span>Add product</span>
       </button>
     </div>
   </div>
 
-  <!-- Loading State -->
-  <div *ngIf="loading; else contentBody">
-    <div class="custom-card p-4 bg-white rounded-4 shadow-sm border-0">
-      <app-loading-shimmer variant="table" [rows]="5"></app-loading-shimmer>
-    </div>
+  <div class="mb-4" *ngIf="loading">
+    <app-loading-shimmer variant="stats" [count]="3"></app-loading-shimmer>
   </div>
 
-  <!-- Main Content Table -->
-  <ng-template #contentBody>
-    <div class="custom-card overflow-hidden bg-white rounded-4 shadow-sm border-0">
-      <div class="table-responsive mb-0">
-        <table class="table custom-table align-middle mb-0">
-          <thead style="background-color: #F0FDF4;">
-            <tr>
-              <th class="ps-4 py-3 font-monospace x-small" style="color: #047857;">ASSET</th>
-              <th class="py-3 font-monospace x-small" style="color: #047857;">NAME</th>
-              <th class="py-3 font-monospace x-small" style="color: #047857;">CATEGORY</th>
-              <th class="py-3 font-monospace x-small" style="color: #047857;">PRICE</th>
-              <th class="pe-4 py-3 text-end font-monospace x-small" style="color: #047857;">ACTIONS</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let product of filteredProducts" class="border-bottom">
-              <td class="ps-4 py-3" style="width: 75px;">
-                <div class="product-avatar rounded-3 overflow-hidden bg-light d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
-                  <img *ngIf="product.images?.length" [src]="product.images[0]" alt="" class="w-100 h-100 object-fit-cover">
-                  <i *ngIf="!product.images?.length" class="bi bi-box-seam" style="color: #10B981;"></i>
-                </div>
-              </td>
-              <td class="py-3 fw-semibold" style="color: #047857;">
-                {{ product.name }}
-              </td>
-              <td class="py-3">
-                <span class="category-badge px-2 py-1 rounded-pill small fw-medium" style="background-color: #F0FDF4; color: #047857; border: 1px solid #34D399;">
-                  {{ product.category || 'General' }}
-                </span>
-              </td>
-              <td class="py-3 font-monospace fw-bold" style="color: #10B981;">
-                {{ product.price | currency }}
-              </td>
-              <td class="pe-4 py-3 text-end">
-                <div class="d-inline-flex gap-2">
-                  <button class="action-btn btn btn-sm btn-light border" (click)="editProduct(product._id)" title="Edit" style="color: #047857;">
-                    <i class="bi bi-pencil-fill"></i>
-                  </button>
-                  <button class="action-btn btn btn-sm btn-light border text-danger" (click)="deleteProduct(product._id)" title="Delete">
-                    <i class="bi bi-trash-fill"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
+  <div class="catalog-stats" *ngIf="!loading">
+    <article class="stat-card">
+      <span class="stat-icon"><i class="bi bi-box-seam"></i></span>
+      <div>
+        <span class="stat-label">Products on page</span>
+        <strong>{{ products.length }}</strong>
+      </div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon mint"><i class="bi bi-tags"></i></span>
+      <div>
+        <span class="stat-label">Categories on page</span>
+        <strong>{{ categoryCount }}</strong>
+      </div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon blue"><i class="bi bi-layers"></i></span>
+      <div>
+        <span class="stat-label">Current page</span>
+        <strong>{{ pageIndex + 1 }}</strong>
+      </div>
+    </article>
+  </div>
 
-            <!-- Empty State -->
-            <tr *ngIf="filteredProducts.length === 0">
-              <td colspan="5" class="text-center py-5">
-                <div class="py-5">
-                  <div class="empty-icon-box mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; background-color: #F0FDF4;">
-                    <i class="bi bi-inbox fs-3" style="color: #10B981;"></i>
-                  </div>
-                  <h5 class="fw-semibold mb-1" style="color: #047857;">No products found</h5>
-                  <p class="text-secondary small mb-0">Try searching with another keyword or create a new product.</p>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+  <div class="catalog-shell">
+    <div class="catalog-toolbar">
+      <div class="toolbar-copy">
+        <h3>Products on this page <span>{{ filteredProducts.length }}</span></h3>
+        <p>Search, filter by category, and switch between grid or table views</p>
+      </div>
+      <div class="toolbar-controls">
+        <label class="search-control">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input
+            type="search"
+            placeholder="Search products..."
+            aria-label="Search products"
+            maxlength="120"
+            [value]="searchTerm"
+            (input)="onSearchChange($any($event.target).value)">
+          <button
+            *ngIf="searchTerm"
+            type="button"
+            class="cz-clear-btn"
+            aria-label="Clear search"
+            (click)="onSearchChange('')">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </label>
+
+        <label class="category-control">
+          <i class="bi bi-funnel" aria-hidden="true"></i>
+          <select
+            aria-label="Filter by category"
+            [value]="selectedCategory"
+            (change)="onCategoryChange($any($event.target).value)">
+            <option value="">All categories</option>
+            <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+          </select>
+        </label>
+
+        <div class="view-toggle" role="group" aria-label="Product display mode">
+          <button
+            type="button"
+            aria-label="Show products as cards"
+            [attr.aria-pressed]="viewMode === 'cards'"
+            [class.active]="viewMode === 'cards'"
+            (click)="viewMode = 'cards'">
+            <i class="bi bi-grid"></i>
+          </button>
+          <button
+            type="button"
+            aria-label="Show products as a table"
+            [attr.aria-pressed]="viewMode === 'table'"
+            [class.active]="viewMode === 'table'"
+            (click)="viewMode = 'table'">
+            <i class="bi bi-list-ul"></i>
+          </button>
+        </div>
       </div>
     </div>
-  </ng-template>
 
+    <div class="category-chips" role="tablist" aria-label="Quick category filter">
+      <button
+        type="button"
+        class="cz-filter-tab"
+        [class.active]="selectedCategory === ''"
+        (click)="onCategoryChange('')">
+        All
+      </button>
+      <button
+        *ngFor="let category of categories"
+        type="button"
+        class="cz-filter-tab"
+        [class.active]="selectedCategory === category"
+        (click)="onCategoryChange(category)">
+        {{ category }}
+      </button>
+    </div>
+
+    <div *ngIf="loading" class="loading-card">
+      <app-loading-shimmer [variant]="viewMode" [rows]="5" [count]="6"></app-loading-shimmer>
+    </div>
+
+    <div *ngIf="!loading && loadError" class="cz-empty-state">
+      <span class="cz-empty-icon error"><i class="bi bi-exclamation-triangle"></i></span>
+      <h3>Unable to load catalog</h3>
+      <p>There was a problem reaching the product service. Please try again.</p>
+      <button type="button" class="cz-btn cz-btn-secondary" (click)="loadProducts()">
+        <i class="bi bi-arrow-repeat"></i> Retry
+      </button>
+    </div>
+
+    <ng-container *ngIf="!loading && !loadError">
+      <div class="product-grid" *ngIf="viewMode === 'cards' && filteredProducts.length; else tableOrEmpty">
+        <article class="product-card" *ngFor="let product of filteredProducts">
+          <div class="product-image">
+            <img *ngIf="product.images.length" [src]="product.images[0]" [alt]="product.name" loading="lazy">
+            <div class="image-placeholder" *ngIf="!product.images.length">
+              <i class="bi bi-image"></i>
+            </div>
+            <span class="product-category">{{ product.category || 'General' }}</span>
+          </div>
+          <div class="product-info">
+            <div class="product-title-row">
+              <h4 [title]="product.name">{{ product.name }}</h4>
+              <span class="product-price">{{ product.price | currency }}</span>
+            </div>
+            <p class="product-description">{{ product.description || 'No description available.' }}</p>
+            <div class="product-meta">
+              <span class="meta-section" *ngIf="product.sectionType"><i class="bi bi-grid"></i>{{ product.sectionType }}</span>
+              <div class="size-pill-list" *ngIf="product.sizes.length; else oneSizeMeta">
+                <span class="size-pill" *ngFor="let size of product.sizes.slice(0, 3)">{{ size }}</span>
+                <span class="size-pill muted" *ngIf="product.sizes.length > 3">+{{ product.sizes.length - 3 }}</span>
+              </div>
+              <ng-template #oneSizeMeta>
+                <span class="size-pill muted">One size</span>
+              </ng-template>
+            </div>
+            <div class="product-actions">
+              <button type="button" class="edit-button" (click)="openEditModal(product)">
+                <i class="bi bi-pencil"></i> Edit product
+              </button>
+              <button
+                type="button"
+                class="delete-button"
+                [attr.aria-label]="'Delete ' + product.name"
+                title="Delete product"
+                (click)="deleteProduct(product._id)">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <ng-template #tableOrEmpty>
+        <div class="product-table-shell" *ngIf="viewMode === 'table' && filteredProducts.length; else emptyCatalog">
+          <div class="table-responsive">
+            <table class="product-table">
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Sizes</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let product of filteredProducts">
+                  <td>
+                    <div class="table-product">
+                      <img *ngIf="product.images.length" [src]="product.images[0]" [alt]="product.name" loading="lazy">
+                      <span class="table-image-placeholder" *ngIf="!product.images.length"><i class="bi bi-image"></i></span>
+                      <div>
+                        <strong [title]="product.name">{{ product.name }}</strong>
+                        <span>{{ product.sectionType || 'Uncategorized section' }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="cz-badge success">{{ product.category || 'General' }}</span></td>
+                  <td class="table-price">{{ product.price | currency }}</td>
+                  <td>
+                    <div class="size-pill-list" *ngIf="product.sizes.length; else tableOneSize">
+                      <span class="size-pill" *ngFor="let size of product.sizes.slice(0, 4)">{{ size }}</span>
+                      <span class="size-pill muted" *ngIf="product.sizes.length > 4">+{{ product.sizes.length - 4 }}</span>
+                    </div>
+                    <ng-template #tableOneSize>
+                      <span class="size-pill muted">One size</span>
+                    </ng-template>
+                  </td>
+                  <td>
+                    <div class="table-actions">
+                      <button type="button" class="edit-button" (click)="openEditModal(product)">
+                        <i class="bi bi-pencil"></i> Edit
+                      </button>
+                      <button
+                        type="button"
+                        class="delete-button"
+                        [attr.aria-label]="'Delete ' + product.name"
+                        title="Delete product"
+                        (click)="deleteProduct(product._id)">
+                        <i class="bi bi-trash3"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template #emptyCatalog>
+        <div class="empty-state">
+          <span class="empty-icon"><i class="bi bi-box-seam"></i></span>
+          <h3>{{ searchTerm || selectedCategory ? 'No matching products' : 'Your catalog is empty' }}</h3>
+          <p>{{ searchTerm || selectedCategory ? 'Try adjusting your search or clearing the active filters.' : 'Add your first product to get your store started.' }}</p>
+          <button *ngIf="searchTerm || selectedCategory" class="cz-btn cz-btn-secondary" type="button" (click)="clearFilters()">
+            <i class="bi bi-x-circle"></i> Clear filters
+          </button>
+          <button *ngIf="!searchTerm && !selectedCategory" class="primary-button" type="button" (click)="openCreateModal()">
+            <i class="bi bi-plus-lg"></i> Add your first product
+          </button>
+        </div>
+      </ng-template>
+
+      <app-pagination
+        *ngIf="products.length"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        [itemCount]="products.length"
+        [hasNextPage]="hasNextPage"
+        [loading]="loading"
+        ariaLabel="Product pages"
+        (previousPage)="goToPreviousPage()"
+        (nextPage)="goToNextPage()"
+        (pageSizeChange)="onPageSizeChange($event)">
+      </app-pagination>
+    </ng-container>
+  </div>
+</section>
+
+<div class="modal-backdrop" *ngIf="modalOpen" (click)="closeModal()">
+  <section
+    class="product-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="product-modal-title"
+    (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <div>
+        <span class="section-kicker">{{ editingProduct ? 'PRODUCT DETAILS' : 'NEW LISTING' }}</span>
+        <h2 id="product-modal-title">{{ editingProduct ? 'Edit product' : 'Add a product' }}</h2>
+        <p>{{ editingProduct ? 'Update your product information and images.' : 'Add the details customers need to find your product.' }}</p>
+      </div>
+      <button class="close-button" type="button" aria-label="Close dialog" [disabled]="submitting" (click)="closeModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </header>
+
+    <form [formGroup]="productForm" (ngSubmit)="submit()">
+      <div class="modal-body">
+        <div class="form-section-heading">
+          <span>01</span>
+          <div><h3>Basic information</h3><p>Tell customers about this product.</p></div>
+        </div>
+
+        <div class="form-grid">
+          <label class="field-group">
+            <span>Product name <b>*</b></span>
+            <input type="text" formControlName="name" placeholder="e.g. Classic cotton shirt" maxlength="120">
+            <small *ngIf="productForm.get('name')?.touched && productForm.get('name')?.invalid">Enter a product name.</small>
+          </label>
+          <label class="field-group">
+            <span>Price <b>*</b></span>
+            <div class="price-input">
+              <span>$</span>
+              <input type="number" formControlName="price" min="0" max="100000000" step="0.01" placeholder="0.00">
+            </div>
+            <small *ngIf="productForm.get('price')?.touched && productForm.get('price')?.invalid">Enter a price between 0 and 100,000,000.</small>
+          </label>
+          <label class="field-group full-width">
+            <span>Description <b>*</b></span>
+            <textarea formControlName="description" rows="3" maxlength="5000" placeholder="Describe the product, its materials, fit, or key features..."></textarea>
+            <small *ngIf="productForm.get('description')?.touched && productForm.get('description')?.invalid">A product description is required.</small>
+          </label>
+        </div>
+
+        <div class="form-section-heading second-section">
+          <span>02</span>
+          <div><h3>Organization</h3><p>Choose where this product belongs.</p></div>
+        </div>
+        <div class="form-grid">
+          <label class="field-group">
+            <span>Category <b>*</b></span>
+            <select formControlName="category">
+              <option value="">Select a category</option>
+              <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+            </select>
+            <small *ngIf="productForm.get('category')?.touched && productForm.get('category')?.invalid">Choose a category.</small>
+          </label>
+          <label class="field-group">
+            <span>Section <b>*</b></span>
+            <select formControlName="sectionType">
+              <option value="">Select a section</option>
+              <option *ngFor="let section of sectionTypes" [value]="section">{{ section }}</option>
+            </select>
+            <small *ngIf="productForm.get('sectionType')?.touched && productForm.get('sectionType')?.invalid">Choose a section.</small>
+          </label>
+        </div>
+
+        <div class="size-section">
+          <div class="field-label">Available sizes <span>Optional</span></div>
+          <div class="size-options">
+            <label class="size-option" *ngFor="let size of sizes">
+              <input
+                type="checkbox"
+                [checked]="sizesArray.value.includes(size)"
+                (change)="onSizeChange(size, $event)">
+              <span>{{ size }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="image-section">
+          <div class="field-label">Product images <span>{{ imagePreviews.length }}/5</span></div>
+          <label class="upload-area" [class.upload-disabled]="imagePreviews.length >= 5">
+            <input type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.bmp,.gif,.heic,.heif,.tif,.tiff" multiple [disabled]="imagePreviews.length >= 5" (change)="onFileChange($event)">
+            <span class="upload-icon"><i class="bi bi-cloud-arrow-up"></i></span>
+            <span class="upload-title">Click to upload images</span>
+            <span class="upload-caption">PNG, JPG or WEBP · Up to 5 images</span>
+          </label>
+          <small class="image-error" *ngIf="productForm.get('images')?.touched && productForm.get('images')?.invalid">
+            Add at least one product image.
+          </small>
+          <div class="image-previews" *ngIf="imagePreviews.length">
+            <div class="preview-item" *ngFor="let image of imagePreviews; let i = index">
+              <img [src]="image.url" [alt]="'Product image ' + (i + 1)">
+              <button type="button" [attr.aria-label]="'Remove image ' + (i + 1)" (click)="removeImage(i)">
+                <i class="bi bi-x"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <button type="button" class="cancel-button" [disabled]="submitting" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="primary-button save-button" [disabled]="submitting">
+          <span class="spinner-border spinner-border-sm" *ngIf="submitting" aria-hidden="true"></span>
+          <i class="bi bi-check2" *ngIf="!submitting"></i>
+          {{ submitting ? 'Saving...' : editingProduct ? 'Save changes' : 'Create product' }}
+        </button>
+      </footer>
+    </form>
+  </section>
 </div>

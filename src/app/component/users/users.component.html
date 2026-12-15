@@ -1,45 +1,193 @@
-<div class="container py-5" style="background-color: #F0FDF4; min-height: 100vh;">
-  <div class="d-flex justify-content-between align-items-end mb-4 px-2">
+<main class="cz-page users-page" dir="rtl" [attr.aria-busy]="loading">
+  <header class="cz-page-header users-heading">
     <div>
-      <h2 class="fw-bold m-0" style="color: #047857;">Team Members</h2>
-      <p class="text-muted small">Manage and view all registered platform users</p>
+      <span class="cz-kicker"><i class="bi bi-people"></i> إدارة المتجر</span>
+      <h1 class="cz-page-title">المستخدمون</h1>
+      <p class="cz-page-subtitle">استعرض حسابات المستخدمين وأدوارهم وصلاحياتهم في المنصة.</p>
     </div>
-    <div class="user-count badge px-3 py-2 text-white fw-bold" style="background-color: #10B981;">{{ users.length }} Users</div>
+    <button class="cz-btn cz-btn-secondary" type="button" (click)="getUsers()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" [class.spin-icon]="loading" aria-hidden="true"></i>
+      <span>{{ loading ? 'جارٍ التحديث...' : 'تحديث القائمة' }}</span>
+    </button>
+  </header>
+
+  <div class="mb-4" *ngIf="loading">
+    <app-loading-shimmer variant="stats" [count]="3"></app-loading-shimmer>
   </div>
 
-  <div *ngIf="loading" class="text-center py-5">
-    <div class="spinner-border" style="color: #10B981; width: 3rem; height: 3rem;"></div>
-  </div>
+  <section class="cz-stat-grid" aria-label="ملخص المستخدمين" *ngIf="!loading">
+    <article class="cz-stat-card">
+      <span class="cz-stat-icon"><i class="bi bi-people"></i></span>
+      <div class="cz-stat-body">
+        <span class="cz-stat-label">المستخدمون في الصفحة</span>
+        <strong class="cz-stat-value">{{ users.length }}</strong>
+      </div>
+    </article>
+    <article class="cz-stat-card">
+      <span class="cz-stat-icon indigo"><i class="bi bi-shield-check"></i></span>
+      <div class="cz-stat-body">
+        <span class="cz-stat-label">المديرون في الصفحة</span>
+        <strong class="cz-stat-value">{{ adminCount }}</strong>
+      </div>
+    </article>
+    <article class="cz-stat-card">
+      <span class="cz-stat-icon info"><i class="bi bi-person"></i></span>
+      <div class="cz-stat-body">
+        <span class="cz-stat-label">العملاء في الصفحة</span>
+        <strong class="cz-stat-value">{{ customerCount }}</strong>
+      </div>
+    </article>
+  </section>
 
-  <div class="row g-4" *ngIf="!loading">
-    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12" *ngFor="let user of users">
-      <div class="user-card border-0 shadow-sm bg-white rounded-4 overflow-hidden">
-        <div class="card-body p-4">
-          
-          <div class="d-flex justify-content-center mb-3">
-            <div class="avatar-container position-relative">
-              <div class="avatar-text rounded-circle d-flex align-items-center justify-content-center text-white fw-bold fs-5" style="width: 60px; height: 60px; background-color: #047857;">
-                {{ user.firstName[0] }}{{ user.lastName[0] }}
-              </div>
-              <div class="status-dot position-absolute bottom-0 end-0 rounded-circle border border-white" [class.active]="user.role === 'Admin'" style="width: 14px; height: 14px; background-color: #34D399;"></div>
-            </div>
-          </div>
+  <section class="cz-panel users-panel">
+    <header class="cz-panel-header users-panel-heading">
+      <div>
+        <h2 class="cz-panel-title">
+          قائمة المستخدمين
+          <span class="cz-count-pill">{{ filteredUsers.length }}</span>
+        </h2>
+        <p class="cz-panel-subtitle">ابحث بالاسم أو البريد الإلكتروني، واختر طريقة العرض المناسبة.</p>
+      </div>
+      <div class="users-filters">
+        <label class="cz-search-box users-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input
+            type="search"
+            placeholder="ابحث عن مستخدم..."
+            aria-label="ابحث عن مستخدم"
+            maxlength="120"
+            [value]="searchTerm"
+            (input)="onSearchChange($any($event.target).value)">
+          <button
+            *ngIf="searchTerm"
+            type="button"
+            class="cz-clear-btn"
+            aria-label="مسح البحث"
+            (click)="onSearchChange('')">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </label>
 
-          <div class="text-center">
-            <h6 class="fw-bold mb-1 text-truncate" style="color: #047857;">{{ user.firstName }} {{ user.lastName }}</h6>
-            <div class="text-muted small mb-3 text-truncate">{{ user.email }}</div>
-            
-            <div class="role-badge d-inline-block px-3 py-1 rounded-pill small fw-bold" [ngClass]="user.role.toLowerCase()" style="background-color: #F0FDF4; color: #10B981;">
-              {{ user.role }}
-            </div>
-          </div>
-          
-        </div>
-        
-        <div class="card-footer bg-transparent border-0 pb-4 px-4">
-           <button class="btn btn-sm w-100 rounded-pill fw-bold" style="background-color: #10B981; color: white;">View Profile</button>
+        <div class="cz-segmented" role="group" aria-label="طريقة عرض المستخدمين">
+          <button
+            type="button"
+            aria-label="عرض المستخدمين كبطاقات"
+            [attr.aria-pressed]="viewMode === 'cards'"
+            [class.active]="viewMode === 'cards'"
+            (click)="viewMode = 'cards'">
+            <i class="bi bi-grid"></i>
+          </button>
+          <button
+            type="button"
+            aria-label="عرض المستخدمين كجدول"
+            [attr.aria-pressed]="viewMode === 'table'"
+            [class.active]="viewMode === 'table'"
+            (click)="viewMode = 'table'">
+            <i class="bi bi-list-ul"></i>
+          </button>
         </div>
       </div>
+    </header>
+
+    <div class="users-role-bar" role="tablist" aria-label="تصفية حسب نوع الحساب">
+      <button type="button" class="cz-filter-tab" [class.active]="roleFilter === 'all'" (click)="onRoleFilterChange('all')">
+        الكل <span>{{ users.length }}</span>
+      </button>
+      <button type="button" class="cz-filter-tab" [class.active]="roleFilter === 'admin'" (click)="onRoleFilterChange('admin')">
+        المديرون <span>{{ adminCount }}</span>
+      </button>
+      <button type="button" class="cz-filter-tab" [class.active]="roleFilter === 'customer'" (click)="onRoleFilterChange('customer')">
+        المستخدمون <span>{{ customerCount }}</span>
+      </button>
     </div>
-  </div>
-</div>
+
+    <div *ngIf="loading" class="users-loading" aria-label="جارٍ تحميل المستخدمين">
+      <app-loading-shimmer [variant]="viewMode === 'cards' ? 'users' : 'table'" [count]="6" [rows]="5"></app-loading-shimmer>
+    </div>
+
+    <div *ngIf="!loading && loadError" class="cz-empty-state">
+      <span class="cz-empty-icon error"><i class="bi bi-exclamation-circle"></i></span>
+      <h3>تعذر تحميل المستخدمين</h3>
+      <p>تحقق من اتصالك ثم حاول تحديث القائمة مرة أخرى.</p>
+      <button type="button" class="cz-btn cz-btn-secondary" (click)="getUsers()">
+        <i class="bi bi-arrow-repeat"></i> إعادة المحاولة
+      </button>
+    </div>
+
+    <div *ngIf="!loading && !loadError && viewMode === 'cards' && filteredUsers.length" class="users-grid">
+      <article class="user-card" *ngFor="let user of filteredUsers">
+        <div class="user-card-top">
+          <span class="user-avatar" [class.admin-avatar]="isAdmin(user)">{{ getInitials(user) }}</span>
+          <span class="user-role" [class.admin-role]="isAdmin(user)">
+            <i [class]="isAdmin(user) ? 'bi bi-shield-fill-check' : 'bi bi-person'"></i>
+            {{ getRoleLabel(user) }}
+          </span>
+        </div>
+        <div class="user-details">
+          <h3>{{ getDisplayName(user) }}</h3>
+          <p class="user-email" [title]="user.email || ''">
+            <i class="bi bi-envelope"></i>{{ user.email || 'البريد الإلكتروني غير متوفر' }}
+          </p>
+        </div>
+        <footer class="user-card-footer">
+          <span><i class="bi bi-patch-check"></i> حساب مسجل</span>
+          <span class="role-label">{{ isAdmin(user) ? 'صلاحيات إدارية' : 'حساب عميل' }}</span>
+        </footer>
+      </article>
+    </div>
+
+    <div *ngIf="!loading && !loadError && viewMode === 'table' && filteredUsers.length" class="users-table-wrap">
+      <table class="cz-table users-table">
+        <thead>
+          <tr>
+            <th scope="col">المستخدم</th>
+            <th scope="col">البريد الإلكتروني</th>
+            <th scope="col">نوع الحساب</th>
+            <th scope="col">الصلاحية</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of filteredUsers">
+            <td>
+              <div class="user-table-person">
+                <span class="user-avatar" [class.admin-avatar]="isAdmin(user)">{{ getInitials(user) }}</span>
+                <strong>{{ getDisplayName(user) }}</strong>
+              </div>
+            </td>
+            <td class="user-table-email">{{ user.email || 'البريد الإلكتروني غير متوفر' }}</td>
+            <td>
+              <span class="user-role" [class.admin-role]="isAdmin(user)">
+                <i [class]="isAdmin(user) ? 'bi bi-shield-fill-check' : 'bi bi-person'"></i>
+                {{ getRoleLabel(user) }}
+              </span>
+            </td>
+            <td class="role-label">{{ isAdmin(user) ? 'إدارة كاملة' : 'تسوق وطلبات' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!loading && !loadError && !filteredUsers.length" class="cz-empty-state">
+      <span class="cz-empty-icon"><i class="bi bi-person-x"></i></span>
+      <h3>{{ searchTerm || roleFilter !== 'all' ? 'لا توجد نتائج مطابقة' : 'لا يوجد مستخدمون بعد' }}</h3>
+      <p>{{ searchTerm || roleFilter !== 'all' ? 'جرّب تغيير عبارة البحث أو إزالة الفلتر.' : 'ستظهر الحسابات الجديدة هنا بعد تسجيلها.' }}</p>
+      <button *ngIf="searchTerm || roleFilter !== 'all'" type="button" class="cz-btn cz-btn-secondary" (click)="clearFilters()">
+        <i class="bi bi-x-circle"></i> مسح الفلاتر
+      </button>
+    </div>
+
+    <app-pagination
+      *ngIf="!loading && !loadError && users.length"
+      dir="rtl"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [itemCount]="users.length"
+      [hasNextPage]="hasNextPage"
+      [loading]="loading"
+      ariaLabel="صفحات المستخدمين"
+      (previousPage)="goToPreviousPage()"
+      (nextPage)="goToNextPage()"
+      (pageSizeChange)="onPageSizeChange($event)">
+    </app-pagination>
+  </section>
+</main>

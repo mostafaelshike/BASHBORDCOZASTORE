@@ -1,20 +1,14 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './component/login/login.component';
-import { HomeComponent } from './component/dashbord/home.component';
-import { ProductComponent } from './component/product/product.component';
-import { OrderComponent } from './component/order/order.component';
-import { UsersComponent } from './component/users/users.component';
 import { adminGuard } from './guard/gauth.guard';
 import { AdminLayoutComponent } from './component/layouts/admin-layout/admin-layout.component';
-import { CreatProductComponent } from './component/creat-product/creat-product.component';
-import { UpdateProductComponent } from './component/update-product/update-product.component';
-import { ReportsComponent } from './component/reports/reports.component';
-import { SettingsComponent } from './component/settings/settings.component';
 
 export const routes: Routes = [
 
   // 1️⃣ صفحة Login لوحدها
-  { path: 'login', component: LoginComponent },
+  {
+    path: 'login',
+    loadComponent: () => import('./component/login/login.component').then(m => m.LoginComponent)
+  },
 
   // 2️⃣ الموقع كله (بعد Login)
   {
@@ -22,14 +16,38 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     component: AdminLayoutComponent,
     children: [
-      { path: '', component: HomeComponent },
-      { path: 'product', component: ProductComponent },
-      { path: 'order', component: OrderComponent },
-      { path: 'users', component: UsersComponent },
-      { path: 'creat-product', component: CreatProductComponent },
-      { path: 'update-product/:id', component: UpdateProductComponent },
-      { path: 'reports', component: ReportsComponent },
-      { path: 'settings', component: SettingsComponent }
+      {
+        path: '',
+        loadComponent: () => import('./component/dashbord/home.component').then(m => m.HomeComponent)
+      },
+      {
+        path: 'product',
+        loadComponent: () => import('./component/product/product.component').then(m => m.ProductComponent)
+      },
+      {
+        path: 'order',
+        loadComponent: () => import('./component/order/order.component').then(m => m.OrderComponent)
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./component/users/users.component').then(m => m.UsersComponent)
+      },
+      {
+        path: 'creat-product',
+        loadComponent: () => import('./component/creat-product/creat-product.component').then(m => m.CreatProductComponent)
+      },
+      {
+        path: 'update-product/:id',
+        loadComponent: () => import('./component/update-product/update-product.component').then(m => m.UpdateProductComponent)
+      },
+      {
+        path: 'reports',
+        loadComponent: () => import('./component/reports/reports.component').then(m => m.ReportsComponent)
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./component/settings/settings.component').then(m => m.SettingsComponent)
+      }
     ]
   },
 

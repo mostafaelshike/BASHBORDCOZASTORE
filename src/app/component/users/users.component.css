@@ -1,77 +1,163 @@
-/* الخلفية العامة للمكان */
-.container {
-  background-color: #f8fafc;
+app-users {
+  display: block;
+  color: var(--ink-800, #1d3429);
 }
 
-/* الكارت الاحترافي */
+.users-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.users-search { width: min(250px, 55vw); }
+
+.users-role-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 22px;
+  border-bottom: 1px solid #f0f4f1;
+  background: var(--bg-subtle, #f8fbf9);
+}
+
+.users-loading { padding: 20px; }
+
+.users-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
 .user-card {
-  background: #ffffff;
-  border-radius: 24px; /* حواف دائرية واسعة */
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
   overflow: hidden;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border-subtle, #e6ede8);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfefd 100%);
+  box-shadow: 0 2px 8px rgba(20, 43, 33, 0.03), 0 8px 20px rgba(20, 43, 33, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 .user-card:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02) !important;
+  transform: translateY(-3px);
+  border-color: var(--border-strong, #c2d7ca);
+  box-shadow: 0 14px 30px rgba(20, 43, 33, 0.09);
 }
 
-/* الأفاتار بشكل "Squircle" المودرن */
-.avatar-container {
-  position: relative;
-  width: 70px;
-  height: 70px;
+.user-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.avatar-text {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-  color: white;
+.user-avatar {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--success-border, #cde8d7);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #eff9f2, #dff1e5);
+  color: var(--brand-700, #066747);
+  font-size: 0.96rem;
+  font-weight: 800;
+}
+
+.user-avatar.admin-avatar {
+  border-color: var(--indigo-border, #dfe3ff);
+  background: linear-gradient(145deg, #f3f1ff, #e6e3ff);
+  color: var(--indigo-600, #545eaf);
+}
+
+.user-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--success-border, #cde8d7);
+  border-radius: 999px;
+  background: var(--success-bg, #eaf6ef);
+  color: var(--brand-700, #066747);
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.user-role.admin-role {
+  border-color: var(--indigo-border, #dfe3ff);
+  background: var(--indigo-bg, #f1f2ff);
+  color: var(--indigo-600, #545eaf);
+}
+
+.user-details { min-width: 0; padding: 16px 0 14px; }
+.user-details h3 {
+  overflow: hidden;
+  margin: 0 0 6px;
+  color: var(--ink-900);
+  font-size: 0.94rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-email {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1.4rem;
-  border-radius: 20px; /* Squircle style */
-  box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
-}
-
-/* نقطة الحالة */
-.status-dot {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  width: 16px;
-  height: 16px;
-  background: #cbd5e1;
-  border: 3px solid #ffffff;
-  border-radius: 50%;
-}
-
-.status-dot.active {
-  background: #22c55e; /* أخضر ناعم */
-}
-
-/* البادج الصغير */
-.role-badge {
-  display: inline-block;
-  padding: 4px 12px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  gap: 8px;
+  overflow: hidden;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid #edf2ee;
   border-radius: 10px;
+  background: var(--bg-subtle, #f8fbf9);
+  color: var(--ink-500);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+  text-align: right;
 }
 
-.role-badge.admin { background-color: #eef2ff; color: #4338ca; }
-.role-badge.user { background-color: #f1f5f9; color: #475569; }
+.user-email i { color: var(--brand-600); }
 
-.user-count {
-  background: #fff;
-  padding: 5px 15px;
-  border-radius: 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+.user-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f4f1;
+  color: var(--ink-400);
+  font-size: 0.7rem;
+}
+
+.user-card-footer > span:first-child { display: inline-flex; align-items: center; gap: 5px; }
+.user-card-footer i { color: var(--brand-500); }
+
+.users-table-wrap { overflow-x: auto; }
+.users-table { min-width: 640px; text-align: right; }
+
+.user-table-person { display: flex; align-items: center; gap: 10px; }
+.user-table-person .user-avatar { width: 38px; height: 38px; border-radius: 11px; font-size: 0.78rem; }
+.user-table-person strong { color: var(--ink-900); font-size: 0.82rem; }
+.user-table-email { direction: ltr; text-align: right; color: var(--ink-500); }
+.role-label { color: var(--ink-500); font-size: 0.74rem; font-weight: 600; }
+
+@media (max-width: 1050px) {
+  .users-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .users-filters { width: 100%; }
+  .users-search { flex: 1; width: auto; }
+}
+
+@media (max-width: 560px) {
+  .users-grid { grid-template-columns: 1fr; padding: 14px; }
 }
