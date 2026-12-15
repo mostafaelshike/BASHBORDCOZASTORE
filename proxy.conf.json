@@ -1,6 +1,6 @@
 {
   "/api": {
-    "target": "https://backcozestore-1m0orpor5-mostafa-elshikes-projects.vercel.app",
+    "target": "https://backcozestore.vercel.app",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
