@@ -1,8 +1,10 @@
 :host { --sidebar-expanded: 264px; --sidebar-collapsed: 80px; --transition-speed: 0.28s cubic-bezier(0.4, 0, 0.2, 1); display: block; }
 .app-wrapper { display: flex; min-height: 100vh; width: 100%; overflow-x: hidden; background: var(--bg-canvas); color: var(--ink-800); }
-.sidebar-container { width: var(--sidebar-expanded); min-width: var(--sidebar-expanded); height: 100vh; position: sticky; top: 0; z-index: 1050; transition: width var(--transition-speed), min-width var(--transition-speed); }
-.app-wrapper.sidebar-collapsed .sidebar-container { width: var(--sidebar-collapsed); min-width: var(--sidebar-collapsed); }
-.content-area { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 76px; background: var(--bg-canvas); }
+.sidebar-container { width: var(--sidebar-expanded); min-width: var(--sidebar-expanded); height: 100vh; height: 100dvh; position: fixed; inset: 0 auto 0 0; z-index: 1050; overflow: hidden; will-change: width, min-width, transform; transition: width var(--transition-speed), min-width var(--transition-speed), transform var(--transition-speed); }
+.app-wrapper.sidebar-collapsed .sidebar-container { width: var(--sidebar-collapsed); min-width: var(--sidebar-collapsed); pointer-events: auto; }
+.app-wrapper:not(.sidebar-collapsed) .sidebar-container { pointer-events: auto; }
+.content-area { flex: 1; min-width: 0; display: flex; flex-direction: column; margin-left: var(--sidebar-expanded); padding-top: 76px; background: var(--bg-canvas); transition: margin-left var(--transition-speed); }
+.app-wrapper.sidebar-collapsed .content-area { margin-left: var(--sidebar-collapsed); }
 .page-header { position: fixed; top: 0; right: 0; left: var(--sidebar-expanded); z-index: 900; min-height: 76px; display: flex; align-items: center; gap: 16px; padding: 12px 28px; background: rgba(255, 255, 255, 0.92); border-bottom: 1px solid var(--border-subtle); box-shadow: 0 4px 20px rgba(20, 43, 33, 0.04); backdrop-filter: blur(14px); transition: left var(--transition-speed); }
 .app-wrapper.sidebar-collapsed .page-header { left: var(--sidebar-collapsed); }
 .menu-toggle, .header-icon-link { width: 40px; height: 40px; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--border-default); border-radius: 11px; background: var(--bg-subtle); color: var(--brand-600); font-size: 1.15rem; text-decoration: none; cursor: pointer; transition: background 0.16s ease, transform 0.16s ease, border-color 0.16s ease; }
@@ -21,21 +23,15 @@
 .user-chevron.rotated { transform: rotate(180deg); }
 .page-container { width: 100%; flex: 1 0 auto; }
 .sidebar-backdrop { display: none; }
-@media (min-width: 769px) and (max-width: 992px) {
-  :host { --sidebar-expanded: 80px; --sidebar-collapsed: 80px; }
-  .sidebar-container { width: 80px; min-width: 80px; }
-  .app-wrapper.sidebar-collapsed .sidebar-container { width: 80px; min-width: 80px; }
-  .page-header, .app-wrapper.sidebar-collapsed .page-header { left: 80px; }
-  .header-cta span { display: none; }
-  .header-cta { width: 40px; padding: 0; justify-content: center; }
-}
-@media (max-width: 768px) {
+@media (max-width: 992px) {
   .sidebar-container { position: fixed; top: 0; left: 0; width: 280px; min-width: 280px; height: 100vh; z-index: 2000; transform: translateX(0); transition: transform var(--transition-speed), box-shadow var(--transition-speed); }
+  .sidebar-container, .app-wrapper.sidebar-collapsed .sidebar-container { height: 100vh; height: 100dvh; }
   .app-wrapper.sidebar-collapsed .sidebar-container { transform: translateX(-100%); }
   .app-wrapper:not(.sidebar-collapsed) .sidebar-container { box-shadow: 12px 0 40px rgba(0, 0, 0, 0.42); }
   .app-wrapper:not(.sidebar-collapsed) .sidebar-backdrop { display: block; position: fixed; inset: 0; background: rgba(10, 24, 18, 0.52); backdrop-filter: blur(3px); z-index: 1900; }
   .page-header, .app-wrapper.sidebar-collapsed .page-header { left: 0; min-height: 70px; padding: 10px 16px; gap: 12px; }
   .content-area { padding-top: 70px; }
+  .content-area, .app-wrapper.sidebar-collapsed .content-area { margin-left: 0; }
   .menu-toggle { display: grid; width: 42px; height: 42px; background: var(--brand-600); border-color: var(--brand-600); color: #fff; font-size: 1.25rem; }
   .menu-toggle:hover { background: var(--brand-700); border-color: var(--brand-700); color: #fff; }
   .header-cta span { display: none; }

@@ -15,6 +15,8 @@
 .dash-error-copy strong { display: block; font-size: 0.85rem; }
 .dash-error-copy span { display: block; font-size: 0.76rem; opacity: 0.9; }
 .dash-stat-link { text-decoration: none; color: inherit; }
+.dash-value-skeleton { display: inline-block; width: 7.5rem; height: 1.65rem; border-radius: 6px; background: linear-gradient(90deg, #edf2ee 25%, #f8faf8 50%, #edf2ee 75%); background-size: 200% 100%; animation: cz-shimmer 1.35s ease-in-out infinite; }
+.dash-count-skeleton { display: inline-block; width: 1.6rem; height: 0.9rem; vertical-align: middle; border-radius: 5px; background: linear-gradient(90deg, #edf2ee 25%, #f8faf8 50%, #edf2ee 75%); background-size: 200% 100%; animation: cz-shimmer 1.35s ease-in-out infinite; }
 .stat-arrow { color: var(--ink-300); font-size: 0.85rem; transition: transform 0.16s ease, color 0.16s ease; }
 .dash-stat-link:hover .stat-arrow { color: var(--brand-600); transform: translate(2px, -2px); }
 .dash-charts-grid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr); gap: 18px; margin-bottom: 22px; }

@@ -49,11 +49,7 @@
   </div>
 
   <!-- KPI Stat Cards -->
-  <div class="mb-4" *ngIf="loading">
-    <app-loading-shimmer variant="stats" [count]="4"></app-loading-shimmer>
-  </div>
-
-  <div class="cz-stat-grid dash-reveal" *ngIf="!loading">
+  <div class="cz-stat-grid dash-reveal">
     <a
       *ngFor="let card of cards; let index = index"
       [routerLink]="card.route || null"
@@ -64,8 +60,11 @@
       </span>
       <div class="cz-stat-body">
         <span class="cz-stat-label">{{ card.title }}</span>
-        <strong class="cz-stat-value">{{ card.value }}</strong>
-        <span class="cz-stat-meta">{{ card.subtitle }}</span>
+        <strong class="cz-stat-value">
+          <span class="dash-value-skeleton" *ngIf="loading" aria-label="Loading value"></span>
+          <ng-container *ngIf="!loading">{{ card.value }}</ng-container>
+        </strong>
+        <span class="cz-stat-meta">{{ loading ? card.loadingSubtitle || card.subtitle : card.subtitle }}</span>
       </div>
       <i class="bi bi-arrow-up-right stat-arrow" aria-hidden="true"></i>
     </a>
@@ -97,7 +96,10 @@
           <h3 class="cz-panel-title">Payment Methods</h3>
           <p class="cz-panel-subtitle">Distribution across confirmed orders</p>
         </div>
-        <span class="cz-count-pill">{{ totalConfirmedPayments }}</span>
+        <span class="cz-count-pill">
+          <span class="dash-count-skeleton" *ngIf="loading" aria-label="Loading count"></span>
+          <ng-container *ngIf="!loading">{{ totalConfirmedPayments }}</ng-container>
+        </span>
       </header>
       <div class="chart-body chart-body-donut">
         <canvas id="revenueChart"></canvas>

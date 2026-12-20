@@ -5,6 +5,7 @@ import { ProductService } from '../../services/product.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NotificationService } from '../../services/notification.service';
 import { LoadingShimmerComponent } from '../shared/loading-shimmer/loading-shimmer.component';
+import { exceedsProductUploadLimit } from '../../services/product-image.utils';
 
 interface PreviewImage {
   file?: File;
@@ -96,6 +97,15 @@ export class UpdateProductComponent implements OnInit, OnDestroy {
 
     const availableSlots = 5 - this.previewImages.length;
     const toAdd = files.slice(0, availableSlots);
+    const uploadedFiles = [
+      ...this.previewImages.flatMap(image => image.file ? [image.file] : []),
+      ...toAdd
+    ];
+    if (exceedsProductUploadLimit(uploadedFiles)) {
+      this.notifications.warning('Image size limit', 'The combined upload size must not exceed 4 MiB.');
+      input.value = '';
+      return;
+    }
 
     toAdd.forEach(file => {
       this.previewImages.push({ file, url: URL.createObjectURL(file) });
@@ -165,7 +175,7 @@ export class UpdateProductComponent implements OnInit, OnDestroy {
     formData.append('category', val.category);
     formData.append('sectionType', val.sectionType);
 
-    val.sizes.forEach((size: string) => formData.append('sizes', size));
+    formData.append('sizes', JSON.stringify(val.sizes));
 
     this.previewImages.forEach(img => {
       if (img.file) formData.append('images', img.file);
@@ -185,7 +195,10 @@ export class UpdateProductComponent implements OnInit, OnDestroy {
       error: err => {
         this.submitting = false;
         console.error('Update error:', err);
-        this.notifications.error('Update failed', 'The product could not be updated. Please try again.');
+        const message = err?.error?.message
+          || err?.error?.errors?.map((item: { message?: string }) => item.message).filter(Boolean).join(' ')
+          || 'The product could not be updated. Please try again.';
+        this.notifications.error('Update failed', message);
       }
     });
   }

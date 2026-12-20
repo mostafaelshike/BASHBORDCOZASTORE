@@ -114,7 +114,7 @@ export class NavbarsidComponent {
   }
 
   toggleGroup(item: NavItem): void {
-    if (!this.isOpen && window.innerWidth > 768) {
+    if (!this.isOpen && window.innerWidth > 992) {
       this.sidebarService.open();
       this.expandedGroups[item.id] = true;
       return;
@@ -126,15 +126,30 @@ export class NavbarsidComponent {
     this.sidebarService.close();
   }
 
+  toggleSidebar(event: Event): void {
+    event.stopPropagation();
+
+    if (window.innerWidth <= 992) {
+      this.sidebarService.close();
+      return;
+    }
+
+    if (this.isOpen) {
+      this.sidebarService.close();
+    } else {
+      this.sidebarService.open();
+    }
+  }
+
   onNavClick(): void {
-    if (window.innerWidth <= 768) {
+    if (window.innerWidth <= 992) {
       this.sidebarService.close();
     }
   }
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
-    if (window.innerWidth <= 768 && this.isOpen) {
+    if (window.innerWidth <= 992 && this.isOpen) {
       this.sidebarService.close();
     }
   }

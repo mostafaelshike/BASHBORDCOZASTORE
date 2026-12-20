@@ -73,7 +73,7 @@ export class AdminLayoutComponent {
 
   @HostListener('window:resize')
   onWindowResize(): void {
-    if (window.innerWidth <= 768) {
+    if (window.innerWidth <= 992) {
       this.sidebarService.close();
     } else {
       this.sidebarService.open();

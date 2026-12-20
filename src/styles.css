@@ -1484,6 +1484,7 @@ app-product .modal-backdrop {
   z-index: 2500;
   display: grid;
   place-items: center;
+  overflow-y: auto;
   padding: 20px;
   background: rgba(12, 27, 21, 0.56);
   backdrop-filter: blur(6px);
@@ -1552,7 +1553,10 @@ app-product .product-modal form {
 }
 
 app-product .modal-body {
+  min-height: 0;
+  flex: 1 1 auto;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 20px 26px 26px;
 }
 

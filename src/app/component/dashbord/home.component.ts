@@ -18,7 +18,12 @@ Chart.register(...registerables);
   styleUrls: ['./home.component.css']
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
-  cards: Array<{ title: string; value: string; icon: string; tone: string; subtitle: string; route?: string }> = [];
+  cards: Array<{ title: string; value: string; icon: string; tone: string; subtitle: string; loadingSubtitle?: string; route?: string }> = [
+    { title: 'Confirmed Revenue', value: '', icon: 'bi bi-wallet2', tone: '', subtitle: 'Confirmed orders', loadingSubtitle: 'Confirmed orders', route: '/order' },
+    { title: 'Active Products', value: '', icon: 'bi bi-box-seam', tone: 'mint', subtitle: 'Live store catalog', route: '/product' },
+    { title: 'Total Orders', value: '', icon: 'bi bi-receipt', tone: 'info', subtitle: 'All recorded orders', route: '/order' },
+    { title: 'Pending Orders', value: '', icon: 'bi bi-hourglass-split', tone: 'warning', subtitle: 'Awaiting fulfillment', route: '/order' }
+  ];
   recentOrders: Array<{ customer: string; product: string; status: string; amount: string; date: string }> = [];
   recentActivity: Array<{ user: string; action: string; time: string; type: string }> = [];
 
@@ -117,6 +122,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
         icon: 'bi bi-wallet2',
         tone: '',
         subtitle: `${confirmedOrders.length} confirmed orders`,
+        loadingSubtitle: 'Confirmed orders',
         route: '/order'
       },
       {

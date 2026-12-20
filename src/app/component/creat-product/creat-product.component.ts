@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ProductService } from '../../services/product.service';
 import { Router, RouterLink } from '@angular/router';
 import { NotificationService } from '../../services/notification.service';
+import { exceedsProductUploadLimit } from '../../services/product-image.utils';
 
 interface PreviewImage {
   file: File;
@@ -86,6 +87,14 @@ export class CreatProductComponent implements OnInit, OnDestroy {
 
     const availableSlots = 5 - this.previewImages.length;
     const toAdd = files.slice(0, availableSlots);
+    if (exceedsProductUploadLimit([
+      ...this.previewImages.map(image => image.file),
+      ...toAdd
+    ])) {
+      this.notifications.warning('Image size limit', 'The combined upload size must not exceed 4 MiB.');
+      input.value = '';
+      return;
+    }
 
     toAdd.forEach(file => {
       this.previewImages.push({ file, url: URL.createObjectURL(file) });
@@ -124,7 +133,7 @@ export class CreatProductComponent implements OnInit, OnDestroy {
     formData.append('category', val.category);
     formData.append('sectionType', val.sectionType);
 
-    val.sizes.forEach((size: string) => formData.append('sizes', size));
+    formData.append('sizes', JSON.stringify(val.sizes));
     this.previewImages.forEach(img => formData.append('images', img.file));
 
     this.productService.createProduct(formData).subscribe({

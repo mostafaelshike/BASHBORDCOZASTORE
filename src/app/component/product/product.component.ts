@@ -7,6 +7,7 @@ import { PaginationComponent } from '../shared/pagination/pagination.component';
 import { ProductService } from '../../services/product.service';
 import { DialogService } from '../../services/dialog.service';
 import { NotificationService } from '../../services/notification.service';
+import { exceedsProductUploadLimit } from '../../services/product-image.utils';
 
 interface ProductRecord {
   _id: string;
@@ -222,6 +223,15 @@ export class ProductComponent implements OnInit {
 
     const availableSlots = 5 - this.imagePreviews.length;
     const filesToAdd = files.slice(0, availableSlots);
+    const uploadedFiles = [
+      ...this.imagePreviews.flatMap(image => image.file ? [image.file] : []),
+      ...filesToAdd
+    ];
+    if (exceedsProductUploadLimit(uploadedFiles)) {
+      this.notifications.warning('Image size limit', 'The combined upload size must not exceed 4 MiB.');
+      input.value = '';
+      return;
+    }
 
     filesToAdd.forEach(file => this.imagePreviews.push({
       file,
@@ -284,7 +294,7 @@ export class ProductComponent implements OnInit {
     formData.append('price', String(value.price));
     formData.append('category', value.category);
     formData.append('sectionType', value.sectionType);
-    value.sizes.forEach((size: string) => formData.append('sizes', size));
+    formData.append('sizes', JSON.stringify(value.sizes));
 
     const existingImages = this.imagePreviews.filter(image => !image.file).map(image => image.url);
     if (this.editingProduct) {
