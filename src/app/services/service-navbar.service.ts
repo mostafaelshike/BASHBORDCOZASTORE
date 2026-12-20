@@ -5,7 +5,7 @@ import { BehaviorSubject } from 'rxjs';
   providedIn: 'root'
 })
 export class SidebarService {
-  private isOpen = new BehaviorSubject<boolean>(typeof window !== 'undefined' ? window.innerWidth > 992 : true);
+  private isOpen = new BehaviorSubject<boolean>(typeof window !== 'undefined' ? window.innerWidth > 768 : true);
   isOpen$ = this.isOpen.asObservable();
 
   toggle(): void {

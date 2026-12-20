@@ -1,5 +1,5 @@
 <div class="app-wrapper" [class.sidebar-collapsed]="!(isOpen$ | async)">
-  <app-navbarsid class="sidebar-container"></app-navbarsid>
+  <app-navbarsid class="sidebar-container" id="main-navigation"></app-navbarsid>
 
   <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
 
@@ -9,6 +9,7 @@
         class="menu-toggle"
         type="button"
         aria-label="Toggle navigation"
+        aria-controls="main-navigation"
         [attr.aria-expanded]="isOpen$ | async"
         (click)="toggleSidebar()">
         <i class="bi" [ngClass]="(isOpen$ | async) ? 'bi-layout-sidebar-inset' : 'bi-list'"></i>

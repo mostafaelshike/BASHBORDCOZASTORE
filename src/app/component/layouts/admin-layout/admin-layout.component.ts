@@ -71,6 +71,15 @@ export class AdminLayoutComponent {
     this.sidebarService.toggle();
   }
 
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    if (window.innerWidth <= 768) {
+      this.sidebarService.close();
+    } else {
+      this.sidebarService.open();
+    }
+  }
+
   toggleProfileMenu(event: Event): void {
     event.stopPropagation();
     this.profileMenuOpen = !this.profileMenuOpen;

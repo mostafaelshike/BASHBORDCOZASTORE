@@ -21,6 +21,14 @@
 .user-chevron.rotated { transform: rotate(180deg); }
 .page-container { width: 100%; flex: 1 0 auto; }
 .sidebar-backdrop { display: none; }
+@media (min-width: 769px) and (max-width: 992px) {
+  :host { --sidebar-expanded: 80px; --sidebar-collapsed: 80px; }
+  .sidebar-container { width: 80px; min-width: 80px; }
+  .app-wrapper.sidebar-collapsed .sidebar-container { width: 80px; min-width: 80px; }
+  .page-header, .app-wrapper.sidebar-collapsed .page-header { left: 80px; }
+  .header-cta span { display: none; }
+  .header-cta { width: 40px; padding: 0; justify-content: center; }
+}
 @media (max-width: 768px) {
   .sidebar-container { position: fixed; top: 0; left: 0; width: 280px; min-width: 280px; height: 100vh; z-index: 2000; transform: translateX(0); transition: transform var(--transition-speed), box-shadow var(--transition-speed); }
   .app-wrapper.sidebar-collapsed .sidebar-container { transform: translateX(-100%); }
@@ -28,6 +36,8 @@
   .app-wrapper:not(.sidebar-collapsed) .sidebar-backdrop { display: block; position: fixed; inset: 0; background: rgba(10, 24, 18, 0.52); backdrop-filter: blur(3px); z-index: 1900; }
   .page-header, .app-wrapper.sidebar-collapsed .page-header { left: 0; min-height: 70px; padding: 10px 16px; gap: 12px; }
   .content-area { padding-top: 70px; }
+  .menu-toggle { display: grid; width: 42px; height: 42px; background: var(--brand-600); border-color: var(--brand-600); color: #fff; font-size: 1.25rem; }
+  .menu-toggle:hover { background: var(--brand-700); border-color: var(--brand-700); color: #fff; }
   .header-cta span { display: none; }
   .header-cta { padding: 0; width: 38px; justify-content: center; }
   .page-footer { padding-inline: 16px; }
