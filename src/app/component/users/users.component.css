@@ -110,6 +110,17 @@ app-users {
   object-fit: cover;
 }
 
+.fallback-person-icon {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.user-table-person .fallback-person-icon { font-size: 1.15rem; }
+
 .avatar-upload-badge {
   position: absolute;
   right: -5px;

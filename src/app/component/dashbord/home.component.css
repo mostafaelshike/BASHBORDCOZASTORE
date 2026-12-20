@@ -14,7 +14,37 @@
 .dash-error-copy i { font-size: 1.25rem; }
 .dash-error-copy strong { display: block; font-size: 0.85rem; }
 .dash-error-copy span { display: block; font-size: 0.76rem; opacity: 0.9; }
-.dash-stat-link { text-decoration: none; color: inherit; }
+.dash-stat-link {
+  width: 100%;
+  min-width: 0;
+  min-height: 118px;
+  padding: 18px 16px;
+  box-sizing: border-box;
+  text-decoration: none;
+  color: inherit;
+}
+.dash-stat-link .cz-stat-body {
+  min-width: 0;
+  max-width: calc(100% - 48px);
+  overflow: hidden;
+}
+.dash-stat-link .cz-stat-value {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  direction: ltr;
+  text-align: left;
+  font-size: clamp(1rem, 1.25vw, 1.35rem);
+  line-height: 1.25;
+  white-space: normal;
+}
+.dash-stat-link .cz-stat-meta,
+.dash-stat-link .cz-stat-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .dash-value-skeleton { display: inline-block; width: 7.5rem; height: 1.65rem; border-radius: 6px; background: linear-gradient(90deg, #edf2ee 25%, #f8faf8 50%, #edf2ee 75%); background-size: 200% 100%; animation: cz-shimmer 1.35s ease-in-out infinite; }
 .dash-count-skeleton { display: inline-block; width: 1.6rem; height: 0.9rem; vertical-align: middle; border-radius: 5px; background: linear-gradient(90deg, #edf2ee 25%, #f8faf8 50%, #edf2ee 75%); background-size: 200% 100%; animation: cz-shimmer 1.35s ease-in-out infinite; }
 .stat-arrow { color: var(--ink-300); font-size: 0.85rem; transition: transform 0.16s ease, color 0.16s ease; }
@@ -37,4 +67,11 @@
 .cz-empty-state.compact { min-height: 200px; padding: 20px; }
 @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); } 70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
 @media (max-width: 1120px) { .dash-charts-grid, .dash-bottom-grid { grid-template-columns: 1fr; } }
-@media (max-width: 640px) { .clock-pill { display: none; } }
+@media (max-width: 640px) {
+  .clock-pill { display: none; }
+  .dash-stat-link { min-height: 108px; padding: 16px 14px; gap: 12px; }
+  .dash-stat-link .cz-stat-icon { width: 42px; height: 42px; border-radius: 12px; font-size: 1.05rem; }
+  .dash-stat-link .cz-stat-body { max-width: calc(100% - 42px); }
+  .dash-stat-link .cz-stat-value { font-size: clamp(0.9rem, 4vw, 1.12rem); }
+  .stat-arrow { flex: 0 0 auto; }
+}

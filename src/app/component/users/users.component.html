@@ -120,7 +120,7 @@
           <label class="user-avatar-upload" [title]="'رفع صورة لـ ' + getDisplayName(user)">
             <span class="user-avatar" [class.admin-avatar]="isAdmin(user)" [class.has-image]="getUserImage(user)">
               <img *ngIf="getUserImage(user)" [src]="getUserImage(user)" [alt]="getDisplayName(user)">
-              <span *ngIf="!getUserImage(user)">{{ getInitials(user) }}</span>
+              <i *ngIf="!getUserImage(user)" class="bi bi-person-fill fallback-person-icon" aria-hidden="true"></i>
             </span>
             <span class="avatar-upload-badge"><i class="bi bi-camera-fill"></i></span>
             <input
@@ -164,7 +164,7 @@
                 <label class="user-avatar-upload table-avatar-upload" [title]="'رفع صورة لـ ' + getDisplayName(user)">
                   <span class="user-avatar" [class.admin-avatar]="isAdmin(user)" [class.has-image]="getUserImage(user)">
                     <img *ngIf="getUserImage(user)" [src]="getUserImage(user)" [alt]="getDisplayName(user)">
-                    <span *ngIf="!getUserImage(user)">{{ getInitials(user) }}</span>
+                    <i *ngIf="!getUserImage(user)" class="bi bi-person-fill fallback-person-icon" aria-hidden="true"></i>
                   </span>
                   <span class="avatar-upload-badge"><i class="bi bi-camera-fill"></i></span>
                   <input
