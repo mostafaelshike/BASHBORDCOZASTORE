@@ -4,12 +4,19 @@ import { CommonModule } from '@angular/common';
 import { LoadingShimmerComponent } from '../shared/loading-shimmer/loading-shimmer.component';
 import { PaginationComponent } from '../shared/pagination/pagination.component';
 import { Subscription } from 'rxjs';
+import { NotificationService } from '../../services/notification.service';
 
 interface UserRecord {
+  id?: string;
+  _id?: string;
   firstName?: string;
   lastName?: string;
   email?: string;
   role?: string;
+  avatar?: string;
+  avatarUrl?: string;
+  profileImage?: string;
+  image?: string;
 }
 
 type RoleFilter = 'all' | 'admin' | 'customer';
@@ -33,7 +40,10 @@ export class UsersComponent implements OnInit {
   private pageCursors: Array<string | null> = [null];
   private usersRequest?: Subscription;
 
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private notifications: NotificationService
+  ) {}
 
   ngOnInit(): void {
     this.getUsers();
@@ -143,5 +153,54 @@ export class UsersComponent implements OnInit {
 
   getRoleLabel(user: UserRecord): string {
     return this.isAdmin(user) ? 'مدير' : 'مستخدم';
+  }
+
+  getUserImage(user: UserRecord): string {
+    const remoteImage = user.avatarUrl || user.avatar || user.profileImage || user.image;
+    if (remoteImage) return remoteImage;
+
+    try {
+      return localStorage.getItem(this.getAvatarStorageKey(user)) || '';
+    } catch {
+      return '';
+    }
+  }
+
+  onAvatarSelected(user: UserRecord, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      this.notifications.warning('صورة غير صالحة', 'اختر ملف صورة من الجهاز.');
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      this.notifications.warning('حجم الصورة كبير', 'يجب ألا يتجاوز حجم الصورة 2 ميجابايت.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const imageData = String(reader.result || '');
+      try {
+        localStorage.setItem(this.getAvatarStorageKey(user), imageData);
+        user.avatarUrl = imageData;
+        this.notifications.success('تم رفع الصورة', `تم تحديث صورة ${this.getDisplayName(user)}.`);
+      } catch {
+        this.notifications.error('تعذر حفظ الصورة', 'الصورة كبيرة جدًا للتخزين المحلي.');
+      }
+    };
+    reader.onerror = () => {
+      this.notifications.error('تعذر قراءة الصورة', 'حاول اختيار ملف صورة آخر.');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  private getAvatarStorageKey(user: UserRecord): string {
+    const identity = user.id || user._id || user.email || this.getDisplayName(user);
+    return `coze-user-avatar:${identity}`;
   }
 }

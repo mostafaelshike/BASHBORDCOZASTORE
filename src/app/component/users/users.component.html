@@ -117,7 +117,18 @@
     <div *ngIf="!loading && !loadError && viewMode === 'cards' && filteredUsers.length" class="users-grid">
       <article class="user-card" *ngFor="let user of filteredUsers">
         <div class="user-card-top">
-          <span class="user-avatar" [class.admin-avatar]="isAdmin(user)">{{ getInitials(user) }}</span>
+          <label class="user-avatar-upload" [title]="'رفع صورة لـ ' + getDisplayName(user)">
+            <span class="user-avatar" [class.admin-avatar]="isAdmin(user)" [class.has-image]="getUserImage(user)">
+              <img *ngIf="getUserImage(user)" [src]="getUserImage(user)" [alt]="getDisplayName(user)">
+              <span *ngIf="!getUserImage(user)">{{ getInitials(user) }}</span>
+            </span>
+            <span class="avatar-upload-badge"><i class="bi bi-camera-fill"></i></span>
+            <input
+              type="file"
+              accept="image/*"
+              aria-label="رفع صورة المستخدم"
+              (change)="onAvatarSelected(user, $event)">
+          </label>
           <span class="user-role" [class.admin-role]="isAdmin(user)">
             <i [class]="isAdmin(user) ? 'bi bi-shield-fill-check' : 'bi bi-person'"></i>
             {{ getRoleLabel(user) }}
@@ -150,7 +161,18 @@
           <tr *ngFor="let user of filteredUsers">
             <td>
               <div class="user-table-person">
-                <span class="user-avatar" [class.admin-avatar]="isAdmin(user)">{{ getInitials(user) }}</span>
+                <label class="user-avatar-upload table-avatar-upload" [title]="'رفع صورة لـ ' + getDisplayName(user)">
+                  <span class="user-avatar" [class.admin-avatar]="isAdmin(user)" [class.has-image]="getUserImage(user)">
+                    <img *ngIf="getUserImage(user)" [src]="getUserImage(user)" [alt]="getDisplayName(user)">
+                    <span *ngIf="!getUserImage(user)">{{ getInitials(user) }}</span>
+                  </span>
+                  <span class="avatar-upload-badge"><i class="bi bi-camera-fill"></i></span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    aria-label="رفع صورة المستخدم"
+                    (change)="onAvatarSelected(user, $event)">
+                </label>
                 <strong>{{ getDisplayName(user) }}</strong>
               </div>
             </td>

@@ -76,6 +76,56 @@ app-users {
   color: var(--indigo-600, #545eaf);
 }
 
+.user-avatar-upload {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.user-avatar-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.user-avatar-upload:focus-within .user-avatar {
+  outline: 3px solid rgba(16, 185, 129, 0.24);
+  outline-offset: 2px;
+}
+
+.user-avatar.has-image {
+  overflow: hidden;
+  padding: 0;
+  background: #edf4ef;
+}
+
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.avatar-upload-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--brand-600, #087a52);
+  color: #fff;
+  font-size: 0.58rem;
+  box-shadow: 0 4px 10px rgba(20, 43, 33, 0.16);
+}
+
 .user-role {
   display: inline-flex;
   align-items: center;
