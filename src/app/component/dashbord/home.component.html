@@ -145,7 +145,7 @@
             <tr *ngFor="let order of recentOrders; let index = index" class="dash-row" [style.animation-delay]="(index * 45) + 'ms'">
               <td>
                 <div class="tx-customer">
-                  <span class="tx-avatar">{{ getCustomerInitial(order.customer) }}</span>
+                  <span class="tx-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
                   <div>
                     <strong>{{ order.customer }}</strong>
                     <span *ngIf="order.date">{{ order.date }}</span>

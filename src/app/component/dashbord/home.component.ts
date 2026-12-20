@@ -104,10 +104,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  getCustomerInitial(email: string): string {
-    return (email?.trim().charAt(0) || 'C').toUpperCase();
-  }
-
   private setDashboardData(products: any[], orders: Order[]): void {
     const confirmedOrders = orders.filter(order =>
       order.status !== 'pending' && order.status !== 'cancelled'

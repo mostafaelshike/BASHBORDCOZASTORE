@@ -57,7 +57,8 @@
 .chart-body-donut { min-height: 280px; }
 .chart-overlay-skeleton { position: absolute; inset: 0; padding: 16px 20px; background: #fff; }
 .tx-customer { display: flex; align-items: center; gap: 10px; }
-.tx-avatar { width: 34px; height: 34px; display: grid; flex: 0 0 auto; place-items: center; border: 1px solid var(--success-border); border-radius: 10px; background: var(--success-bg); color: var(--brand-700); font-size: 0.76rem; font-weight: 800; }
+.tx-avatar { width: 42px; height: 42px; display: flex !important; flex: 0 0 auto; align-items: center; justify-content: center; border: 1px solid var(--success-border); border-radius: 12px; background: var(--success-bg); color: var(--brand-700); }
+.tx-avatar i { display: block; font-size: 1.8rem; line-height: 1; }
 .tx-customer strong { display: block; color: var(--ink-900); font-size: 0.8rem; }
 .tx-customer span { display: block; color: var(--ink-400); font-size: 0.7rem; }
 .tx-product { display: inline-block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-600); }
